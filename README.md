@@ -1,5 +1,7 @@
 # BadaBus
 
+**Aplicación pública:** [vicenteayusodaw.github.io/Badabus/](https://vicenteayusodaw.github.io/Badabus/)
+
 - **Nombre:** BadaBus
 - **Autor:** Vicente Ayuso Pino
 - **Curso:** 2.º Desarrollo de Aplicaciones Web
@@ -107,7 +109,7 @@ El coordinador delega una tarea cada vez cuando intervienen archivos compartidos
 
 ## Estado actual
 
-La base React/Vite/Bootstrap incluye Inicio y las nuevas pantallas públicas de Tarifas y Recomendaciones. Mapa, Líneas y Favoritos siguen siendo páginas provisionales. La fase 2 dejó el [importador GTFS](docs/importacion-gtfs.md), que genera y valida el catálogo histórico local. La integración con la aplicación y la redistribución siguen pendientes.
+La versión de GitHub Pages incluye Inicio y las pantallas públicas de Tarifas y Recomendaciones. Mapa, Líneas y Favoritos siguen siendo páginas provisionales. La fase 2 dejó el [importador GTFS](docs/importacion-gtfs.md), que genera y valida el catálogo histórico en local. La integración con la aplicación y la redistribución siguen pendientes.
 
 ### Importar y probar el GTFS en local
 
@@ -123,13 +125,15 @@ El [workflow de Pages](.github/workflows/pages.yml) usa Node.js 24, ejecuta `npm
 
 En **Settings → Pages**, el origen debe ser **GitHub Actions**. Un merge en `main` activa el despliegue; también se puede volver a publicar desde **Actions → GitHub Pages → Run workflow**, seleccionando `main`. Las rutas de Vite son relativas y `HashRouter` conserva el acceso directo a `#/tarifas` y `#/recomendaciones` bajo la ruta del repositorio.
 
+En el [primer despliegue verificado](https://github.com/vicenteayusodaw/Badabus/actions/runs/52351565200) se comprobó que la web y sus recursos estáticos se sirven correctamente y que las rutas de [Tarifas](https://vicenteayusodaw.github.io/Badabus/#/tarifas) y [Recomendaciones](https://vicenteayusodaw.github.io/Badabus/#/recomendaciones) conservan la página al recargar.
+
 ## Plan por fases
 
 | Fase | Trabajo |
 | --- | --- |
 | 1 — completada | Aprobar y adaptar el modelo, validar el ZIP, revisar la reutilización y documentar el catálogo. La comprobación de permisos de publicación sigue abierta. |
 | 2 — completada | Importador en Node.js, catálogo JSON/GeoJSON local, informe de exclusiones y pruebas automatizadas. |
-| 3 — implementada en local, pendiente de revisión | [Tarifas y Recomendaciones](docs/informacion-viajeros.md), menú Información y pruebas de vigencia y navegación. |
+| 3 — publicada | [Tarifas y Recomendaciones](docs/informacion-viajeros.md), menú Información y pruebas de vigencia y navegación. |
 | 4 | Integrar Leaflet/OpenStreetMap y mostrar paradas y recorridos con el catálogo. |
 | 5 | Implementar la consulta de líneas y horarios y el planificador de rutas directas. |
 | Posteriores | Firebase, registro y favoritos; geolocalización, buscador y las mejoras ya previstas, cuando se aprueben. |

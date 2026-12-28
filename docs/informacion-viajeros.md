@@ -1,6 +1,6 @@
 # Información al viajero — fase 3
 
-Secciones públicas implementadas en local: `src/paginas/Tarifas.jsx` (`#/tarifas`) y `src/paginas/Recomendaciones.jsx` (`#/recomendaciones`). Están en el desplegable **Información**, junto a Inicio, Mapa, Líneas y Favoritos. Se conserva `HashRouter` para que las rutas directas y las recargas funcionen también bajo una subruta de GitHub Pages. No se requiere cuenta.
+Secciones públicas desplegadas en [GitHub Pages](https://vicenteayusodaw.github.io/Badabus/): `src/paginas/Tarifas.jsx` (`#/tarifas`) y `src/paginas/Recomendaciones.jsx` (`#/recomendaciones`). Están en el desplegable **Información**, junto a Inicio, Mapa, Líneas y Favoritos. Se conserva `HashRouter` para que las rutas directas y las recargas funcionen también bajo la subruta del repositorio. No se requiere cuenta.
 
 ## Tarifas
 
@@ -90,4 +90,4 @@ Los desplegables usan botones nativos con `aria-expanded` y estados de foco visi
 - `npm test`: comprueba los días 30 y 31 de diciembre de 2026 y el cambio de vigencia a medianoche de Madrid, además de las pruebas unitarias de transporte.
 - `npm run test:gtfs-local` y `npm run build`: correctos.
 - En Chromium se comprobaron las dos rutas directas y sus recargas a 375, 768 y 1440 px, el indicador activo, la navegación con teclado en móvil y escritorio, los acordeones y las cuatro páginas anteriores. Se comprobó el aviso histórico con una fecha simulada solo en una pestaña. Sin errores de consola ni desplazamiento horizontal de la página en esos anchos.
-- Vista local: con el servidor Vite en marcha, `/#/tarifas` y `/#/recomendaciones`. Pendientes la revisión visual de Vicente, la verificación de la ordenanza y cualquier actualización de tarifas posterior al periodo documentado.
+- Vicente aprobó la revisión visual y funcional. Quedan pendientes la verificación de la ordenanza y cualquier actualización de tarifas posterior al periodo documentado.
