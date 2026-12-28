@@ -30,6 +30,13 @@ La aplicación prevé ayudar a consultar las paradas y líneas disponibles, cono
 - Documentar el proceso de desarrollo, las decisiones adoptadas y las pruebas realizadas.
 - Practicar un flujo de trabajo reproducible con issues, ramas, Pull Requests y GitHub Pages.
 
+## Información al viajero
+
+El menú **Información** permite consultar [Tarifas y Recomendaciones](docs/informacion-viajeros.md) sin iniciar sesión:
+
+- `#/tarifas`: billetes, bonos, abonos y recargas, con vigencia calculada según la fecha de `Europe/Madrid`. Los importes y la fecha se mantienen en `src/datos/tarifas.json`, independientemente del GTFS.
+- `#/recomendaciones`: siete apartados desplegables basados en las indicaciones publicadas por TUBASA, con la referencia a la ordenanza y el enlace oficial.
+
 ## Funcionalidades previstas
 
 Las siguientes funcionalidades están **previstas y pendientes de implementación**; todavía no forman parte de una aplicación funcional:
@@ -45,8 +52,7 @@ Las siguientes funcionalidades están **previstas y pendientes de implementació
 - **Mejora posterior prevista:** un transbordo y rutas peatonales más precisas.
 - **Prevista:** registro e inicio de sesión de usuarios.
 - **Prevista:** favoritos y reglas personalizadas.
-- **Prevista:** sección pública de Información con [Tarifas y Recomendaciones](docs/informacion-viajeros.md).
-- **Prevista:** diseño responsive para uso en distintos dispositivos.
+- **Prevista:** adaptar las futuras pantallas de transporte a distintos dispositivos.
 - **Mejora posterior prevista:** asistente conversacional.
 
 La información temporal se basará en el dataset histórico identificado, con avisos visibles en el mapa, los horarios, los resultados y cualquier asistente. No se publicarán ni se presentarán datos históricos como información actual.
@@ -96,20 +102,26 @@ El coordinador delega una tarea cada vez cuando intervienen archivos compartidos
 - `dev` es la rama de desarrollo habitual y parte de `main`.
 - Los commits se redactan en español, son pequeños y están vinculados a las tareas del backlog.
 - Las mejoras se integran mediante Pull Requests de `dev` a `main`, tras revisión y comprobaciones.
-- GitHub Pages se publicará desde `main` mediante GitHub Actions cuando la aplicación y el flujo de despliegue estén preparados y aprobados.
+- GitHub Actions comprueba los Pull Requests hacia `main`. El despliegue de GitHub Pages solo se realiza desde `main`.
 - No se publica información real, GTFS ni credenciales sin las comprobaciones de licencia, seguridad y atribución correspondientes.
 
 ## Estado actual
 
-En `dev` está la base React/Vite/Bootstrap con navegación entre Inicio, Mapa, Líneas y Favoritos. Mapa, Líneas y Favoritos son páginas provisionales. La fase 2 ha implementado el [importador GTFS](docs/importacion-gtfs.md), que genera y valida el catálogo histórico local. La integración con la aplicación y la redistribución siguen pendientes.
+La base React/Vite/Bootstrap incluye Inicio y las nuevas pantallas públicas de Tarifas y Recomendaciones. Mapa, Líneas y Favoritos siguen siendo páginas provisionales. La fase 2 dejó el [importador GTFS](docs/importacion-gtfs.md), que genera y valida el catálogo histórico local. La integración con la aplicación y la redistribución siguen pendientes.
 
 ### Importar y probar el GTFS en local
 
 - `npm run importar:gtfs`: genera el catálogo local a partir del ZIP oficial en `datos/`; requiere `tar` con soporte ZIP.
-- `npm test`: ejecuta las pruebas con datos ficticios, sin necesitar el ZIP.
+- `npm test`: ejecuta las pruebas de vigencia de tarifas y las pruebas de transporte con datos ficticios, sin necesitar el ZIP.
 - `npm run test:gtfs-local`: valida la copia oficial local y comprueba los recuentos y la reproducibilidad.
 
 El [manual de importación](docs/importacion-gtfs.md) detalla los archivos, sus tamaños y las restricciones de publicación.
+
+### Despliegue en GitHub Pages
+
+El [workflow de Pages](.github/workflows/pages.yml) usa Node.js 24, ejecuta `npm ci`, las pruebas unitarias y `npm run build`. Las pruebas que dependen del ZIP se omiten cuando la copia local no está disponible. Solo se sube `dist/`; antes se comprueba que no contenga el GTFS ni su catálogo histórico.
+
+En **Settings → Pages**, el origen debe ser **GitHub Actions**. Un merge en `main` activa el despliegue; también se puede volver a publicar desde **Actions → GitHub Pages → Run workflow**, seleccionando `main`. Las rutas de Vite son relativas y `HashRouter` conserva el acceso directo a `#/tarifas` y `#/recomendaciones` bajo la ruta del repositorio.
 
 ## Plan por fases
 
@@ -117,7 +129,7 @@ El [manual de importación](docs/importacion-gtfs.md) detalla los archivos, sus 
 | --- | --- |
 | 1 — completada | Aprobar y adaptar el modelo, validar el ZIP, revisar la reutilización y documentar el catálogo. La comprobación de permisos de publicación sigue abierta. |
 | 2 — completada | Importador en Node.js, catálogo JSON/GeoJSON local, informe de exclusiones y pruebas automatizadas. |
-| 3 — pendiente de autorización | Crear [Tarifas y Recomendaciones](docs/informacion-viajeros.md) y añadir el desplegable Información. |
+| 3 — implementada en local, pendiente de revisión | [Tarifas y Recomendaciones](docs/informacion-viajeros.md), menú Información y pruebas de vigencia y navegación. |
 | 4 | Integrar Leaflet/OpenStreetMap y mostrar paradas y recorridos con el catálogo. |
 | 5 | Implementar la consulta de líneas y horarios y el planificador de rutas directas. |
 | Posteriores | Firebase, registro y favoritos; geolocalización, buscador y las mejoras ya previstas, cuando se aprueben. |

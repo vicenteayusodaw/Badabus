@@ -1,12 +1,14 @@
 # Información al viajero — fase 3
 
-Secciones públicas previstas: `src/paginas/Tarifas.jsx` (`/tarifas`) y `src/paginas/Recomendaciones.jsx` (`/recomendaciones`). Irán en el desplegable **Información** de la navegación, manteniendo Inicio, Mapa, Líneas y Favoritos. Se conserva `HashRouter` para GitHub Pages y el diseño actual con Bootstrap, pensado primero para móvil. No se requiere cuenta.
+Secciones públicas implementadas en local: `src/paginas/Tarifas.jsx` (`#/tarifas`) y `src/paginas/Recomendaciones.jsx` (`#/recomendaciones`). Están en el desplegable **Información**, junto a Inicio, Mapa, Líneas y Favoritos. Se conserva `HashRouter` para que las rutas directas y las recargas funcionen también bajo una subruta de GitHub Pages. No se requiere cuenta.
 
 ## Tarifas
 
-Contenido aportado por Vicente, separado del GTFS. El 28/12/2026 se contrastó la tabla con [Tarifas e Información de TUBASA](https://tubasa.es/tarifas-e-inforamc): los importes y condiciones de la tabla coinciden. TUBASA indica que estas tarifas son válidas **hasta el 31/12/2026**. Antes de publicar la página hay que volver a comprobar la vigencia; si no hay confirmación para la fecha de publicación, mostrar los datos como pendientes de actualización/verificación, con el enlace al operador. No inferir una prórroga.
+Contenido aportado por Vicente, separado del GTFS. La tabla se contrastó con [Tarifas e Información de TUBASA](https://tubasa.es/tarifas-e-inforamc) el 28/12/2026 y se volvió a consultar al implementar la página. Los importes documentados y la fecha publicada coinciden: **hasta el 31/12/2026 inclusive**. No se han incorporado tarifas de 2027 ni se ha deducido una prórroga.
 
-La fase 3 guardará los datos en un JSON separado del componente. Usará tablas responsivas de Bootstrap, con encabezados claros y precios destacados.
+`src/datos/tarifas.json` guarda `fuente`, `vigenteHasta` (`AAAA-MM-DD`), las listas `billetes`, `bonos` y `abonos`, y los importes de `recargas`. Cada tarifa tiene un nombre, un importe numérico en euros y, cuando se necesita, una condición. React muestra los importes con `Intl.NumberFormat` para `es-ES`; un importe de cero se presenta como «Gratuito». Los precios y fechas se actualizan editando el JSON cuando el operador publica otra tabla.
+
+`src/lib/vigenciaTarifas.js` compara el día de calendario de Madrid con `vigenteHasta`. El último día está incluido, incluso si la fecha UTC o la del dispositivo difieren. La página comprueba la vigencia al abrirse, vuelve a comprobarla al recuperar el foco y la actualiza cada minuto mientras está abierta. Desde el día siguiente mantiene la tabla accesible, la identifica como histórica y dirige a la fuente oficial.
 
 | Billetes | Precio | Condiciones |
 |---|---:|---|
@@ -28,7 +30,7 @@ La fase 3 guardará los datos en un JSON separado del componente. Usará tablas 
 
 ## Recomendaciones
 
-Contenido aportado por Vicente y contrastado con las [recomendaciones oficiales de TUBASA](https://tubasa.es/recomendaciones) el 28/12/2026. Coincide con lo que publica el operador, que remite a la ordenanza municipal. No se ha confirmado el texto vigente de la ordenanza. Presentar los apartados como recomendaciones de TUBASA, no como transcripción ni certificación de la normativa. Usar acordeones accesibles de Bootstrap o un equivalente que se pueda manejar con teclado.
+Contenido aportado por Vicente y contrastado con las [recomendaciones oficiales de TUBASA](https://tubasa.es/recomendaciones) el 28/12/2026 y de nuevo al implementar la página. El operador remite a la ordenanza municipal. BadaBus presenta las indicaciones como recomendaciones de TUBASA; el texto vigente de la ordenanza aún no está verificado.
 
 ### Antes de subir
 
@@ -76,3 +78,16 @@ Contenido aportado por Vicente y contrastado con las [recomendaciones oficiales 
 - Distribuir publicidad.
 
 Estas recomendaciones están supeditadas a la Ordenanza reguladora de la gestión del servicio público de transporte.
+
+## Diseño y accesibilidad
+
+Se mantiene la estructura de Bootstrap y las páginas anteriores. La barra común usa azul petróleo, una marca de recorrido en ámbar y un subrayado para señalar la sección activa. En las nuevas páginas, el verde destaca precios, enlaces y paneles abiertos sobre un fondo claro. Las tarifas se apilan en móvil y se distribuyen en dos columnas a partir de 768 px. Las tablas tienen encabezados de fila y columna y no necesitan desplazamiento lateral en los tamaños probados.
+
+Los desplegables usan botones nativos con `aria-expanded` y estados de foco visibles. Se puede usar Tab para recorrer sus enlaces y Escape para cerrar el menú y recuperar el foco en el botón. Al cambiar de página, el foco pasa al título; el menú móvil se cierra al elegir un enlace. En Recomendaciones, Enter o Espacio abre o cierra un apartado y el resto del contenido no queda oculto para quien lo abra.
+
+## Pruebas y revisión
+
+- `npm test`: comprueba los días 30 y 31 de diciembre de 2026 y el cambio de vigencia a medianoche de Madrid, además de las pruebas unitarias de transporte.
+- `npm run test:gtfs-local` y `npm run build`: correctos.
+- En Chromium se comprobaron las dos rutas directas y sus recargas a 375, 768 y 1440 px, el indicador activo, la navegación con teclado en móvil y escritorio, los acordeones y las cuatro páginas anteriores. Se comprobó el aviso histórico con una fecha simulada solo en una pestaña. Sin errores de consola ni desplazamiento horizontal de la página en esos anchos.
+- Vista local: con el servidor Vite en marcha, `/#/tarifas` y `/#/recomendaciones`. Pendientes la revisión visual de Vicente, la verificación de la ordenanza y cualquier actualización de tarifas posterior al periodo documentado.
