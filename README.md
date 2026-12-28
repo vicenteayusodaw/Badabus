@@ -45,6 +45,7 @@ Las siguientes funcionalidades están **previstas y pendientes de implementació
 - **Mejora posterior prevista:** un transbordo y rutas peatonales más precisas.
 - **Prevista:** registro e inicio de sesión de usuarios.
 - **Prevista:** favoritos y reglas personalizadas.
+- **Prevista:** sección pública de Información con [Tarifas y Recomendaciones](docs/informacion-viajeros.md).
 - **Prevista:** diseño responsive para uso en distintos dispositivos.
 - **Mejora posterior prevista:** asistente conversacional.
 
@@ -52,21 +53,22 @@ La información temporal se basará en el dataset histórico identificado, con a
 
 ## Tecnologías previstas
 
-- **React:** interfaz SPA y componentes reutilizables.
+- **React y JavaScript:** interfaz SPA con React Router y `HashRouter`.
 - **Vite:** entorno de desarrollo y compilación.
 - **Bootstrap:** base visual y componentes responsivos.
 - **Leaflet/OpenStreetMap:** mapa interactivo y capas geográficas.
-- **Firebase:** autenticación, Firestore, favoritos y reglas de seguridad.
+- **JSON/GeoJSON:** catálogo público de transporte cuando se confirme su redistribución.
+- **Firebase:** Firebase Authentication para las cuentas y Firestore para favoritos y datos personales, con reglas por usuario.
 - **API pública externa:** servicio previsto para buscar lugares y geocodificar direcciones, siempre dentro de los límites de uso de su API pública.
 - **GitHub/GitHub Pages:** control de versiones, issues, Pull Requests, CI/CD y publicación del sitio.
 
-No se han instalado dependencias ni se ha creado todavía el esqueleto de la aplicación.
-
 ## Fuentes de transporte
 
-La fuente de partida autorizada es **NAP/TUBASA 2459**, un conjunto **GTFS histórico 2459** archivado en [Transitland](https://www.transit.land/data/feeds/f-tubasa~transportes~urbanos~de~badajoz), con [descarga del archivo GTFS](https://gtfs-source-feeds.transit.land/es-nap-2459.zip). La ficha de catálogo indica una vigencia del **17/07/2026–01/08/2026**.
+Vicente descargó la copia oficial de [TUBASA en el NAP (conjunto 1710, fichero 2459)](https://nap.transportes.gob.es/ConjuntoDato/Detail/1710), actualizada el **21/07/2026**. El ZIP local confirma el periodo de servicio del **17/07/2026 al 01/08/2026**. La [validación](docs/validacion-gtfs.md) documenta 400 viajes que deben excluirse y las comprobaciones del resto.
 
-Estos datos son **históricos y no representan el servicio actual**. En la aplicación se deberán conservar y mostrar la fuente, la licencia, el hash y la fecha del conjunto utilizado. Antes de publicar el GTFS, el responsable de datos confirmará la licencia y la atribución aplicables.
+El ZIP y sus derivados se mantienen fuera del repositorio hasta confirmar las condiciones de redistribución de esta copia histórica. Se conservarán la procedencia, la fecha de actualización, el hash, la licencia y las transformaciones. El aviso previsto para mapa, horarios, resultados y cualquier asistente es:
+
+> Proyecto académico independiente. Los datos de transporte corresponden al periodo del 17 de julio al 1 de agosto de 2026 y se utilizan con fines demostrativos. Consulta TUBASA para obtener información actualizada.
 
 - [Licencia de los datos de transporte](https://nap.transportes.gob.es/licencia-datos)
 - Atribución requerida: [Powered by MITRAMS](https://www.transportes.gob.es/)
@@ -99,7 +101,26 @@ El coordinador delega una tarea cada vez cuando intervienen archivos compartidos
 
 ## Estado actual
 
-El repositorio se encuentra en fase de **preparación**. Se están documentando el alcance y las decisiones iniciales y preparando el control de versiones; **no hay una aplicación implementada, dependencias instaladas, issues creados ni flujos de despliegue activos**.
+En `dev` está la base React/Vite/Bootstrap con navegación entre Inicio, Mapa, Líneas y Favoritos. Mapa, Líneas y Favoritos son páginas provisionales. La fase 2 ha implementado el [importador GTFS](docs/importacion-gtfs.md), que genera y valida el catálogo histórico local. La integración con la aplicación y la redistribución siguen pendientes.
+
+### Importar y probar el GTFS en local
+
+- `npm run importar:gtfs`: genera el catálogo local a partir del ZIP oficial en `datos/`; requiere `tar` con soporte ZIP.
+- `npm test`: ejecuta las pruebas con datos ficticios, sin necesitar el ZIP.
+- `npm run test:gtfs-local`: valida la copia oficial local y comprueba los recuentos y la reproducibilidad.
+
+El [manual de importación](docs/importacion-gtfs.md) detalla los archivos, sus tamaños y las restricciones de publicación.
+
+## Plan por fases
+
+| Fase | Trabajo |
+| --- | --- |
+| 1 — completada | Aprobar y adaptar el modelo, validar el ZIP, revisar la reutilización y documentar el catálogo. La comprobación de permisos de publicación sigue abierta. |
+| 2 — completada | Importador en Node.js, catálogo JSON/GeoJSON local, informe de exclusiones y pruebas automatizadas. |
+| 3 — pendiente de autorización | Crear [Tarifas y Recomendaciones](docs/informacion-viajeros.md) y añadir el desplegable Información. |
+| 4 | Integrar Leaflet/OpenStreetMap y mostrar paradas y recorridos con el catálogo. |
+| 5 | Implementar la consulta de líneas y horarios y el planificador de rutas directas. |
+| Posteriores | Firebase, registro y favoritos; geolocalización, buscador y las mejoras ya previstas, cuando se aprueben. |
 
 ## Enlaces útiles
 
