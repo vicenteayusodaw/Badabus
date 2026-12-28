@@ -1,3 +1,379 @@
+:root {
+  --bada-tinta: #162a34;
+  --bada-marino: #122831;
+  --bada-verde: #155e53;
+  --bada-segundo-plano: #4a6069;
+  --bada-papel: #f3f6f5;
+  --bada-linea: #cedbd8;
+  --bada-ambar: #ffd075;
+  --bada-marino-claro: #243f48;
+  --bada-sobre-marino: #d3e1e2;
+  --bada-verde-profundo: #124d45;
+  --bada-verde-suave: #e5f1ed;
+  --bada-superficie-suave: #edf4f2;
+  --bada-separador: #e0e9e6;
+  --bada-ambar-tinta: #5a4116;
+  --bada-ambar-suave: #fcf1d8;
+  --bada-ambar-linea: #e7d09e;
+}
+
 body {
   min-height: 100vh;
+  color: var(--bada-tinta);
+  background-color: var(--bada-papel);
+}
+
+:is(a, button):focus-visible {
+  outline: 3px solid var(--bada-verde);
+  outline-offset: 3px;
+}
+
+.navegacion-badabus {
+  --bs-navbar-color: var(--bada-sobre-marino);
+  --bs-navbar-hover-color: #fff;
+  --bs-navbar-active-color: #fff;
+  background-color: var(--bada-marino);
+  border-bottom: 3px solid var(--bada-ambar);
+}
+
+.navegacion-badabus .navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  letter-spacing: -.025em;
+}
+
+.marca-badabus {
+  width: 1.65rem;
+  height: 1.65rem;
+}
+
+.navegacion-badabus .nav-link {
+  border-radius: .35rem;
+  padding-inline: .6rem;
+}
+
+.navegacion-badabus .nav-link.active {
+  text-decoration: underline;
+  text-decoration-color: var(--bada-ambar);
+  text-decoration-thickness: 2px;
+  text-underline-offset: .35em;
+}
+
+.navegacion-badabus .nav-link:hover {
+  background-color: var(--bada-marino-claro);
+}
+
+.navegacion-badabus :is(.navbar-brand, .navbar-toggler, .nav-link):focus-visible {
+  outline: 3px solid var(--bada-ambar);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.navegacion-badabus .dropdown-menu {
+  --bs-dropdown-link-hover-bg: var(--bada-superficie-suave);
+  --bs-dropdown-link-active-bg: var(--bada-verde-suave);
+  --bs-dropdown-link-active-color: var(--bada-verde-profundo);
+  --bs-dropdown-border-color: var(--bada-linea);
+}
+
+.navegacion-badabus .dropdown-item {
+  padding-block: .55rem;
+}
+
+.navegacion-badabus .dropdown-item:focus-visible {
+  outline-offset: -3px;
+}
+
+.informacion {
+  max-width: 66rem;
+  padding-block: clamp(2rem, 5vw, 4rem);
+}
+
+.informacion-cabecera {
+  border-bottom: 1px solid var(--bada-linea);
+  padding-bottom: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.informacion-cabecera h1 {
+  font-size: clamp(1.95rem, 5.3vw, 3.75rem);
+  font-weight: 750;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+
+.informacion-cabecera p {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--bada-segundo-plano);
+  font-size: clamp(1rem, 2vw, 1.2rem);
+}
+
+.informacion-aviso {
+  padding: 1rem 1.15rem;
+  color: #173f38;
+  background-color: var(--bada-verde-suave);
+  border: 1px solid #c5dbd3;
+  border-radius: .75rem;
+}
+
+.informacion-aviso-historico {
+  color: var(--bada-ambar-tinta);
+  background-color: var(--bada-ambar-suave);
+  border-color: var(--bada-ambar-linea);
+}
+
+.informacion-aviso p {
+  margin-bottom: .35rem;
+}
+
+.informacion-aviso time {
+  font-weight: 650;
+}
+
+.informacion-aviso a {
+  color: inherit;
+  font-weight: 650;
+  text-underline-offset: .2em;
+}
+
+.informacion-aviso a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.tarifas-apartados,
+.tarifas-columna {
+  display: grid;
+  gap: 1.75rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.tarifas-apartados {
+  margin-top: 2rem;
+}
+
+.informacion-icono {
+  flex: 0 0 auto;
+  color: var(--bada-verde);
+}
+
+.titulo-apartado {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin-bottom: .65rem;
+  font-size: 1.45rem;
+  font-weight: 720;
+}
+
+.tarifas-tabla {
+  border: 1px solid var(--bada-linea);
+  border-radius: .75rem;
+  background-color: #fff;
+}
+
+.tarifas-tabla .table {
+  --bs-table-color: var(--bada-tinta);
+  --bs-table-border-color: var(--bada-separador);
+}
+
+.tarifas-tabla .table > :not(caption) > * > * {
+  padding: .8rem clamp(.65rem, 2.3vw, 1rem);
+}
+
+.tarifas-tabla thead {
+  --bs-table-bg: var(--bada-superficie-suave);
+  font-size: .9rem;
+}
+
+.tarifas-tabla tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.tarifas-tabla tbody th {
+  font-weight: 650;
+}
+
+.tarifas-condicion {
+  display: block;
+  margin-top: .2rem;
+  color: var(--bada-segundo-plano);
+  font-size: .9rem;
+  font-weight: 400;
+}
+
+.tarifas-tabla .tarifas-precio {
+  color: var(--bada-verde);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.tarifas-importe {
+  white-space: nowrap;
+}
+
+.tarifas-prefijo {
+  color: var(--bada-segundo-plano);
+  font-weight: 500;
+}
+
+.recomendaciones-disposicion {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.recomendaciones-acordeon {
+  --bs-accordion-active-color: var(--bada-verde-profundo);
+  --bs-accordion-active-bg: var(--bada-verde-suave);
+  --bs-accordion-color: var(--bada-tinta);
+  --bs-accordion-btn-color: var(--bada-tinta);
+  --bs-accordion-border-color: var(--bada-linea);
+  --bs-accordion-border-radius: .75rem;
+}
+
+.recomendaciones-acordeon .accordion-button {
+  font-weight: 680;
+  gap: .6rem;
+  transition: none;
+}
+
+.recomendaciones-acordeon .accordion-button::after {
+  transition: none;
+}
+
+.recomendaciones-acordeon .accordion-button:hover {
+  background-color: var(--bada-superficie-suave);
+}
+
+.recomendaciones-acordeon .accordion-button:focus-visible {
+  outline: 3px solid var(--bada-verde);
+  outline-offset: -4px;
+  box-shadow: none;
+}
+
+.recomendaciones-acordeon li + li {
+  margin-top: .5rem;
+}
+
+.recomendaciones-prohibiciones {
+  --bs-accordion-active-bg: var(--bada-ambar-suave);
+  --bs-accordion-active-color: var(--bada-ambar-tinta);
+}
+
+.recomendaciones-acordeon .recomendaciones-prohibiciones .accordion-button,
+.recomendaciones-prohibiciones .informacion-icono {
+  color: var(--bada-ambar-tinta);
+}
+
+.recomendaciones-acordeon .recomendaciones-prohibiciones .accordion-button:hover {
+  background-color: var(--bada-ambar-suave);
+}
+
+.recomendaciones-fuente {
+  color: var(--bada-tinta);
+  background-color: #fff;
+  border-color: var(--bada-linea);
+}
+
+.recomendaciones-fuente h2 {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding-bottom: .75rem;
+  border-bottom: 1px solid var(--bada-separador);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.recomendaciones-fuente p {
+  margin-bottom: .75rem;
+}
+
+.recomendaciones-fuente a {
+  color: var(--bada-verde);
+}
+
+.pie-badabus {
+  padding-block: 1rem;
+  color: var(--bada-sobre-marino);
+  background-color: var(--bada-marino);
+  font-size: .875rem;
+}
+
+.pie-principal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.5rem;
+}
+
+.pie-marca {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .25rem;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.pie-enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem 1.25rem;
+}
+
+.pie-enlaces a {
+  color: inherit;
+  text-underline-offset: .2em;
+}
+
+.pie-enlaces a:hover {
+  color: #fff;
+}
+
+.pie-enlaces a:focus-visible {
+  outline-color: var(--bada-ambar);
+}
+
+.pie-aviso {
+  margin-top: .75rem;
+  padding-top: .65rem;
+  border-top: 1px solid var(--bada-marino-claro);
+}
+
+@media (min-width: 360px) {
+  .tarifas-tabla thead th:last-child {
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 768px) {
+  .navegacion-badabus .navbar-nav {
+    gap: .4rem;
+  }
+
+  .navegacion-badabus .dropdown-menu-end {
+    inset-inline: auto 0;
+  }
+
+  .informacion {
+    padding-inline: 1.5rem;
+    padding-top: 2.5rem;
+  }
+
+  .tarifas-apartados {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.25rem, 3vw, 2rem);
+  }
+}
+
+@media (min-width: 992px) {
+  .recomendaciones-disposicion {
+    grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr);
+  }
 }
