@@ -8,6 +8,11 @@ coverage/
 .vite/
 *.tsbuildinfo
 
+# GTFS original y derivados locales pendientes de autorización para redistribuir
+/datos/*.zip
+/datos/gtfs-local/
+/public/datos/gtfs/
+
 # Variables de entorno y secretos
 .env
 *.env

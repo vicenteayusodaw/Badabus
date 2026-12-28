@@ -30,6 +30,13 @@ La aplicación prevé ayudar a consultar las paradas y líneas disponibles, cono
 - Documentar el proceso de desarrollo, las decisiones adoptadas y las pruebas realizadas.
 - Practicar un flujo de trabajo reproducible con issues, ramas, Pull Requests y GitHub Pages.
 
+## Información al viajero
+
+El menú **Información** permite consultar [Tarifas y Recomendaciones](docs/informacion-viajeros.md) sin iniciar sesión:
+
+- `#/tarifas`: billetes, bonos, abonos y recargas, con vigencia calculada según la fecha de `Europe/Madrid`. Los importes y la fecha se mantienen en `src/datos/tarifas.json`, independientemente del GTFS.
+- `#/recomendaciones`: siete apartados desplegables basados en las indicaciones publicadas por TUBASA, con la referencia a la ordenanza y el enlace oficial.
+
 ## Funcionalidades previstas
 
 Las siguientes funcionalidades están **previstas y pendientes de implementación**; todavía no forman parte de una aplicación funcional:
@@ -45,28 +52,29 @@ Las siguientes funcionalidades están **previstas y pendientes de implementació
 - **Mejora posterior prevista:** un transbordo y rutas peatonales más precisas.
 - **Prevista:** registro e inicio de sesión de usuarios.
 - **Prevista:** favoritos y reglas personalizadas.
-- **Prevista:** diseño responsive para uso en distintos dispositivos.
+- **Prevista:** adaptar las futuras pantallas de transporte a distintos dispositivos.
 - **Mejora posterior prevista:** asistente conversacional.
 
 La información temporal se basará en el dataset histórico identificado, con avisos visibles en el mapa, los horarios, los resultados y cualquier asistente. No se publicarán ni se presentarán datos históricos como información actual.
 
 ## Tecnologías previstas
 
-- **React:** interfaz SPA y componentes reutilizables.
+- **React y JavaScript:** interfaz SPA con React Router y `HashRouter`.
 - **Vite:** entorno de desarrollo y compilación.
 - **Bootstrap:** base visual y componentes responsivos.
 - **Leaflet/OpenStreetMap:** mapa interactivo y capas geográficas.
-- **Firebase:** autenticación, Firestore, favoritos y reglas de seguridad.
+- **JSON/GeoJSON:** catálogo público de transporte cuando se confirme su redistribución.
+- **Firebase:** Firebase Authentication para las cuentas y Firestore para favoritos y datos personales, con reglas por usuario.
 - **API pública externa:** servicio previsto para buscar lugares y geocodificar direcciones, siempre dentro de los límites de uso de su API pública.
 - **GitHub/GitHub Pages:** control de versiones, issues, Pull Requests, CI/CD y publicación del sitio.
 
-No se han instalado dependencias ni se ha creado todavía el esqueleto de la aplicación.
-
 ## Fuentes de transporte
 
-La fuente de partida autorizada es **NAP/TUBASA 2459**, un conjunto **GTFS histórico 2459** archivado en [Transitland](https://www.transit.land/data/feeds/f-tubasa~transportes~urbanos~de~badajoz), con [descarga del archivo GTFS](https://gtfs-source-feeds.transit.land/es-nap-2459.zip). La ficha de catálogo indica una vigencia del **17/07/2026–01/08/2026**.
+Vicente descargó la copia oficial de [TUBASA en el NAP (conjunto 1710, fichero 2459)](https://nap.transportes.gob.es/ConjuntoDato/Detail/1710), actualizada el **21/07/2026**. El ZIP local confirma el periodo de servicio del **17/07/2026 al 01/08/2026**. La [validación](docs/validacion-gtfs.md) documenta 400 viajes que deben excluirse y las comprobaciones del resto.
 
-Estos datos son **históricos y no representan el servicio actual**. En la aplicación se deberán conservar y mostrar la fuente, la licencia, el hash y la fecha del conjunto utilizado. Antes de publicar el GTFS, el responsable de datos confirmará la licencia y la atribución aplicables.
+El ZIP y sus derivados se mantienen fuera del repositorio hasta confirmar las condiciones de redistribución de esta copia histórica. Se conservarán la procedencia, la fecha de actualización, el hash, la licencia y las transformaciones. El aviso previsto para mapa, horarios, resultados y cualquier asistente es:
+
+> Proyecto académico independiente. Los datos de transporte corresponden al periodo del 17 de julio al 1 de agosto de 2026 y se utilizan con fines demostrativos. Consulta TUBASA para obtener información actualizada.
 
 - [Licencia de los datos de transporte](https://nap.transportes.gob.es/licencia-datos)
 - Atribución requerida: [Powered by MITRAMS](https://www.transportes.gob.es/)
@@ -94,12 +102,37 @@ El coordinador delega una tarea cada vez cuando intervienen archivos compartidos
 - `dev` es la rama de desarrollo habitual y parte de `main`.
 - Los commits se redactan en español, son pequeños y están vinculados a las tareas del backlog.
 - Las mejoras se integran mediante Pull Requests de `dev` a `main`, tras revisión y comprobaciones.
-- GitHub Pages se publicará desde `main` mediante GitHub Actions cuando la aplicación y el flujo de despliegue estén preparados y aprobados.
+- GitHub Actions comprueba los Pull Requests hacia `main`. El despliegue de GitHub Pages solo se realiza desde `main`.
 - No se publica información real, GTFS ni credenciales sin las comprobaciones de licencia, seguridad y atribución correspondientes.
 
 ## Estado actual
 
-El repositorio se encuentra en fase de **preparación**. Se están documentando el alcance y las decisiones iniciales y preparando el control de versiones; **no hay una aplicación implementada, dependencias instaladas, issues creados ni flujos de despliegue activos**.
+La base React/Vite/Bootstrap incluye Inicio y las nuevas pantallas públicas de Tarifas y Recomendaciones. Mapa, Líneas y Favoritos siguen siendo páginas provisionales. La fase 2 dejó el [importador GTFS](docs/importacion-gtfs.md), que genera y valida el catálogo histórico local. La integración con la aplicación y la redistribución siguen pendientes.
+
+### Importar y probar el GTFS en local
+
+- `npm run importar:gtfs`: genera el catálogo local a partir del ZIP oficial en `datos/`; requiere `tar` con soporte ZIP.
+- `npm test`: ejecuta las pruebas de vigencia de tarifas y las pruebas de transporte con datos ficticios, sin necesitar el ZIP.
+- `npm run test:gtfs-local`: valida la copia oficial local y comprueba los recuentos y la reproducibilidad.
+
+El [manual de importación](docs/importacion-gtfs.md) detalla los archivos, sus tamaños y las restricciones de publicación.
+
+### Despliegue en GitHub Pages
+
+El [workflow de Pages](.github/workflows/pages.yml) usa Node.js 24, ejecuta `npm ci`, las pruebas unitarias y `npm run build`. Las pruebas que dependen del ZIP se omiten cuando la copia local no está disponible. Solo se sube `dist/`; antes se comprueba que no contenga el GTFS ni su catálogo histórico.
+
+En **Settings → Pages**, el origen debe ser **GitHub Actions**. Un merge en `main` activa el despliegue; también se puede volver a publicar desde **Actions → GitHub Pages → Run workflow**, seleccionando `main`. Las rutas de Vite son relativas y `HashRouter` conserva el acceso directo a `#/tarifas` y `#/recomendaciones` bajo la ruta del repositorio.
+
+## Plan por fases
+
+| Fase | Trabajo |
+| --- | --- |
+| 1 — completada | Aprobar y adaptar el modelo, validar el ZIP, revisar la reutilización y documentar el catálogo. La comprobación de permisos de publicación sigue abierta. |
+| 2 — completada | Importador en Node.js, catálogo JSON/GeoJSON local, informe de exclusiones y pruebas automatizadas. |
+| 3 — implementada en local, pendiente de revisión | [Tarifas y Recomendaciones](docs/informacion-viajeros.md), menú Información y pruebas de vigencia y navegación. |
+| 4 | Integrar Leaflet/OpenStreetMap y mostrar paradas y recorridos con el catálogo. |
+| 5 | Implementar la consulta de líneas y horarios y el planificador de rutas directas. |
+| Posteriores | Firebase, registro y favoritos; geolocalización, buscador y las mejoras ya previstas, cuando se aprueben. |
 
 ## Enlaces útiles
 

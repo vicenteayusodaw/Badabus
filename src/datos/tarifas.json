@@ -1,0 +1,25 @@
+{
+  "fuente": "https://tubasa.es/tarifas-e-inforamc",
+  "vigenteHasta": "2026-12-31",
+  "billetes": [
+    { "nombre": "Ordinario", "euros": 1.2 },
+    { "nombre": "Festivo", "euros": 1.2, "condicion": "Domingos y festivos." },
+    { "nombre": "Cementerio", "euros": 1.3, "condicion": "Primer y tercer domingo de cada mes." },
+    { "nombre": "Especiales", "euros": 1.3 }
+  ],
+  "bonos": [
+    { "nombre": "Ordinario", "euros": 0.32 },
+    { "nombre": "Hora Valle", "euros": 0.2, "condicion": "Dentro de los horarios establecidos." },
+    { "nombre": "Reducido", "euros": 0.2, "condicion": "Para mayores de 65 años jubilados, según condiciones." },
+    { "nombre": "Estudiante", "euros": 0.25, "condicion": "Para estudiantes." },
+    { "nombre": "Bono-peque", "euros": 0, "condicion": "Para niños de entre 4 y 14 años." }
+  ],
+  "abonos": [
+    { "nombre": "Mensual", "euros": 15, "condicion": "Válido durante 30 días desde su recarga." },
+    { "nombre": "Para desempleados", "euros": 3, "condicion": "Válido durante 60 días desde su recarga." }
+  ],
+  "recargas": {
+    "multiploEuros": 5,
+    "maximoEuros": 50
+  }
+}
