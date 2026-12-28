@@ -7,7 +7,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "importar:gtfs": "node scripts/importar-gtfs.js",
-    "test": "node --test tests/transporte/gtfs.test.js",
+    "test": "node --test tests/transporte/gtfs.test.js tests/interfaz/vigencia-tarifas.test.js",
     "test:gtfs-local": "node --test tests/transporte/gtfs-local.test.js"
   },
   "repository": {
