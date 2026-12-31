@@ -39,12 +39,15 @@ El menú **Información** permite consultar [Tarifas y Recomendaciones](docs/inf
 - `#/tarifas`: billetes, bonos, abonos y recargas, con vigencia calculada según la fecha de `Europe/Madrid`. Los importes y la fecha se mantienen en `src/datos/tarifas.json`, independientemente del GTFS.
 - `#/recomendaciones`: siete apartados desplegables basados en las indicaciones publicadas por TUBASA, con la referencia a la ordenanza y el enlace oficial.
 
+## Mapa y paradas (fases 4.1 y 4.2)
+
+**Mapa** (`/#/mapa`) abre una vista de Badajoz con Leaflet y OpenStreetMap. Con `npm run dev`, si el catálogo local está generado, se muestran las paradas históricas de TUBASA con servicio documentado y se pueden consultar su nombre y código público. La compilación de producción incluye el mapa base; la capa de paradas queda en local mientras se resuelve la [issue #5](https://github.com/vicenteayusodaw/Badabus/issues/5). Consulta [cómo funciona el mapa](docs/mapa-interactivo.md) y el [informe de auditoría](docs/auditoria-tecnica.md).
+
 ## Funcionalidades previstas
 
 Las siguientes funcionalidades están **previstas y pendientes de implementación**; todavía no forman parte de una aplicación funcional:
 
-- **Prevista:** mapa interactivo con Leaflet y OpenStreetMap.
-- **Prevista:** visualización de paradas y líneas de TUBASA.
+- **Prevista:** visualización de líneas de TUBASA y publicación de paradas cuando se autorice.
 - **Prevista:** detalle de una línea y de sus recorridos.
 - **Prevista:** consulta de horarios y calendario del GTFS histórico.
 - **Prevista:** geolocalización del usuario.
@@ -109,12 +112,12 @@ El coordinador delega una tarea cada vez cuando intervienen archivos compartidos
 
 ## Estado actual
 
-La versión de GitHub Pages incluye Inicio y las pantallas públicas de Tarifas y Recomendaciones. Mapa, Líneas y Favoritos siguen siendo páginas provisionales. La fase 2 dejó el [importador GTFS](docs/importacion-gtfs.md), que genera y valida el catálogo histórico en local. La integración con la aplicación y la redistribución siguen pendientes.
+La versión de GitHub Pages incluye Inicio y las pantallas públicas de Tarifas y Recomendaciones; allí Mapa, Líneas y Favoritos siguen siendo páginas provisionales. En `dev` están aprobados el mapa base y la capa local de paradas. El [importador GTFS](docs/importacion-gtfs.md) genera y valida el catálogo histórico en local. La redistribución sigue pendiente.
 
 ### Importar y probar el GTFS en local
 
 - `npm run importar:gtfs`: genera el catálogo local a partir del ZIP oficial en `datos/`; requiere `tar` con soporte ZIP.
-- `npm test`: ejecuta las pruebas de vigencia de tarifas y las pruebas de transporte con datos ficticios, sin necesitar el ZIP.
+- `npm test`: ejecuta las pruebas de vigencia, importación sintética, proyección de paradas, acceso local y compilación pública. No necesita el ZIP.
 - `npm run test:gtfs-local`: valida la copia oficial local y comprueba los recuentos y la reproducibilidad.
 
 El [manual de importación](docs/importacion-gtfs.md) detalla los archivos, sus tamaños y las restricciones de publicación.
@@ -134,7 +137,9 @@ En el [primer despliegue verificado](https://github.com/vicenteayusodaw/Badabus/
 | 1 — completada | Aprobar y adaptar el modelo, validar el ZIP, revisar la reutilización y documentar el catálogo. La comprobación de permisos de publicación sigue abierta. |
 | 2 — completada | Importador en Node.js, catálogo JSON/GeoJSON local, informe de exclusiones y pruebas automatizadas. |
 | 3 — publicada | [Tarifas y Recomendaciones](docs/informacion-viajeros.md), menú Información y pruebas de vigencia y navegación. |
-| 4 | Integrar Leaflet/OpenStreetMap y mostrar paradas y recorridos con el catálogo. |
+| 4.1 — aprobada en local | Mapa base de Badajoz con Leaflet y OpenStreetMap. |
+| 4.2 — aprobada para uso local | Capa de paradas históricas con agrupaciones y ficha breve. |
+| 4.3 y siguientes | Detalle de parada y capas de transporte cuando corresponda. |
 | 5 | Implementar la consulta de líneas y horarios y el planificador de rutas directas. |
 | Posteriores | Firebase, registro y favoritos; geolocalización, buscador y las mejoras ya previstas, cuando se aprueben. |
 
