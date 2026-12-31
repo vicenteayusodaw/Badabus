@@ -1,15 +1,16 @@
+import { lazy, Suspense } from 'react'
+
+const MapaInteractivo = lazy(() => import('../componentes/MapaInteractivo.jsx').catch(() => ({
+  default: () => <p className="p-3" role="alert">No se pudo abrir el mapa. Recarga la página para volver a intentarlo.</p>,
+})))
+
 function Mapa() {
   return (
-    <main className="container py-5">
-      <section aria-labelledby="titulo-mapa">
-        <h1 id="titulo-mapa">Mapa</h1>
-        <p className="lead">
-          El mapa del transporte urbano de Badajoz se implementará en una fase posterior.
-        </p>
-        <p className="text-body-secondary mb-0">
-          Esta página es provisional y todavía no incluye un mapa interactivo.
-        </p>
-      </section>
+    <main className="mapa-pagina" aria-labelledby="titulo-mapa" tabIndex={-1}>
+      <h1 id="titulo-mapa" className="visually-hidden">Mapa de Badajoz</h1>
+      <Suspense fallback={<p className="p-3" role="status">Cargando el mapa…</p>}>
+        <MapaInteractivo />
+      </Suspense>
     </main>
   )
 }

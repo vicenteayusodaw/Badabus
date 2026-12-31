@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { HashRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { HashRouter, matchPath, Route, Routes, useLocation } from 'react-router-dom'
 import BarraNavegacion from './componentes/BarraNavegacion.jsx'
 import PiePagina from './componentes/PiePagina.jsx'
 import Favoritos from './paginas/Favoritos.jsx'
@@ -11,6 +11,7 @@ import Tarifas from './paginas/Tarifas.jsx'
 
 function RutasAplicacion() {
   const { pathname } = useLocation()
+  const esMapa = Boolean(matchPath('/mapa', pathname))
   const rutaAnterior = useRef(pathname)
   const contenido = useRef(null)
 
@@ -19,15 +20,15 @@ function RutasAplicacion() {
     rutaAnterior.current = pathname
 
     // Al navegar, el foco pasa al título en vez de quedarse en un menú oculto.
-    const titulo = contenido.current.querySelector('main h1')
-    if (titulo) {
-      titulo.tabIndex = -1
-      titulo.focus()
+    const destino = contenido.current.querySelector(esMapa ? 'main' : 'main h1')
+    if (destino) {
+      if (!esMapa) destino.tabIndex = -1
+      destino.focus({ preventScroll: esMapa })
     }
-  }, [pathname])
+  }, [pathname, esMapa])
 
   return (
-    <div className="d-flex flex-column min-vh-100" ref={contenido}>
+    <div className={`d-flex flex-column ${esMapa ? 'aplicacion-mapa' : 'min-vh-100'}`} ref={contenido}>
       <BarraNavegacion />
 
       <Routes>
@@ -39,7 +40,7 @@ function RutasAplicacion() {
         <Route path="/recomendaciones" element={<Recomendaciones />} />
         <Route path="*" element={<Inicio />} />
       </Routes>
-      <PiePagina />
+      {!esMapa && <PiePagina />}
     </div>
   )
 }

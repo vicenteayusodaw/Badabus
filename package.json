@@ -7,7 +7,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "importar:gtfs": "node scripts/importar-gtfs.js",
-    "test": "node --test tests/transporte/gtfs.test.js tests/interfaz/vigencia-tarifas.test.js",
+    "test": "node --test tests/transporte/gtfs.test.js tests/interfaz/vigencia-tarifas.test.js tests/transporte/paradas-mapa.test.js",
     "test:gtfs-local": "node --test tests/transporte/gtfs-local.test.js"
   },
   "repository": {
@@ -20,6 +20,8 @@
   "private": true,
   "dependencies": {
     "bootstrap": "^5.3.9",
+    "leaflet": "1.9.4",
+    "leaflet.markercluster": "2.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7"
