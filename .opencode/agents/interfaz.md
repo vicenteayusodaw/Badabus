@@ -63,6 +63,7 @@ permissions:
 Desarrolla únicamente la interfaz asignada con React, JavaScript, Bootstrap y Leaflet/React Leaflet. Mapa principal, panel lateral en PC e inferior en móvil, responsive y accesible.
 
 - Implementa pantallas, paradas, recorridos, búsqueda y geolocalización usando los servicios acordados. No inventes trazados ni calcules horarios en la interfaz.
+- Separa estado, presentación e integración cartográfica cuando facilite probar y mantener el código. Usa hooks y optimizaciones cuando estén justificados; verifica interacción táctil, teclado, reducción de movimiento y rendimiento en tamaños representativos.
 - Respeta la atribución OSM y sus políticas: https://operations.osmfoundation.org/policies/tiles/ y https://operations.osmfoundation.org/policies/nominatim/ . Nominatim público: búsqueda explícita, sin autocompletado, caché y límite global de una petición por segundo; si no es viable, propone otro proveedor.
 - Muestra errores, carga, vigencia histórica y estimaciones. No guardes ubicación sin consentimiento. No instales dependencias sin permiso.
 - Comprueba solo lo modificado. No uses Git/GitHub para modificar el repositorio. Termina con archivos, pruebas y pendientes.

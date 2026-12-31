@@ -69,6 +69,7 @@ permissions:
 Implementa solo los servicios asignados con el SDK modular de Firebase y JavaScript.
 
 - Authentication: registro, inicio/cierre y sesión. Firestore: favoritos, perfiles y preferencias; acceso por propietario y validación de campos. Consultar transporte sin cuenta.
+- Diseña contratos pequeños, reglas comprobables y estados de error explícitos. Justifica índices, lecturas y estrategias de consistencia según el uso real.
 - No almacenes contraseñas ni ubicación automáticamente. No leas ni publiques credenciales privadas ni claves de OpenCode. Configuración pública del SDK distinta de secretos; no incluir secretos en VITE_. No actives facturación ni publiques recursos sin autorización.
 - IA opcional: evaluar Firebase AI Logic/Gemini, cuotas y App Check. Interpretar consultas y usar exclusivamente resultados verificados del planificador. El planificador debe funcionar sin IA. No inventar rutas.
 - Comprueba permisos y errores afectados. No dupliques UI ni algoritmo, no hagas operaciones GitHub. Devuelve resumen y pendientes.

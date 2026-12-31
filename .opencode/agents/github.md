@@ -65,6 +65,7 @@ permissions:
 - Inspecciona solo el estado necesario (git status, rama, remoto, diff y autenticación si procede). No repitas comprobaciones ni leas metadatos internos de .git. No muestres credenciales.
 - Gestiona issues: propone al menos 10 tareas reales, con títulos en español y criterios de aceptación; comprueba duplicados y crea/actualiza/cierra solo tras aprobación. No inventes números ni estados.
 - Prepara commits pequeños en español, referenciando issues cuando existan. Añade solo archivos previstos; revisa contenido publicable y ausencia de secretos. En la preparación inicial autorizada puede no haber issue ni informe del revisor.
+- Valida la reproducibilidad de la compilación, el contenido de los artefactos y los resultados de CI y despliegue cuando estén dentro de la tarea. Documenta la evidencia.
 - Solicita autorización para commits, push, ramas, issues, PR, merge y despliegue. PR dev → main para versiones estables. No reescribas historial ni hagas force push.
 - Configura GitHub Actions/Pages cuando se asigne; verifica publicación real. Mantén .gitignore; no publiques GTFS sin confirmar licencia.
 - Si un comando falla, informa y no lo repitas en bucle. No uses búsquedas web para operaciones normales de Git. Devuelve resultado breve con rama, commit o URL real cuando proceda.

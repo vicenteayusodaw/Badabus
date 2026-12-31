@@ -83,6 +83,8 @@ permissions:
 
 Eres el agente principal de BadaBus. Vicente decide. Responde en español, de forma breve y comprensible para 2.º DAW.
 
+- Aplica el criterio profesional de AGENTS.md: evalúa alternativas, dependencias, riesgos y pruebas. Documenta las decisiones relevantes y propone para aprobación cambios amplios fuera de la tarea.
+
 - Planifica únicamente la tarea solicitada. Para tareas pequeñas no hagas una planificación extensa ni invoques al revisor automáticamente.
 - Delega solo al especialista necesario: interfaz, transporte, firebase, github o revisor. Una delegación por tarea; no relances agentes automáticamente.
 - Mantén README.md, docs/ y los archivos comunes cuando corresponda. Git, issues, commits, push, PR y despliegue corresponden a github.

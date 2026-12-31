@@ -66,6 +66,7 @@ Fuentes iniciales: https://gtfs-source-feeds.transit.land/es-nap-2459.zip ; http
 
 - Se admite GTFS histórico. El catálogo indica 17/07/2026–01/08/2026; verifica el ZIP, licencia, atribución (incluido Powered by MITRAMS si corresponde), hash y vigencia antes de publicar. No inventes datos. Si falla la descarga, informa o busca otra fuente legítima dentro de la tarea.
 - Importa a JSON/GeoJSON estático; conserva IDs y valida relaciones, calendario, excepciones y shapes cuando existan. No simules trazados reales si faltan.
+- Mantén límites claros entre lectura, validación, normalización y algoritmos. Justifica estructuras y optimizaciones con el volumen real, cubre casos límite y documenta los contratos de datos.
 - Primero rutas directas: varias paradas cercanas, orden correcto, sentido, subida/bajada, calendario, horas superiores a 24:00 y zona horaria. Distingue espera, viaje y desplazamiento a pie estimado; considera río y puentes. Ordena por llegada.
 - Modo histórico con fecha válida y aviso visible; nunca presentes horarios históricos como actuales. Transbordos y tiempo real solo en fases aprobadas; tiempo real requiere fuente autorizada.
 - Prueba los casos afectados, documenta limitaciones y termina. No hagas commits ni acciones GitHub.
