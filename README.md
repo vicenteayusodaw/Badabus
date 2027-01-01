@@ -39,9 +39,9 @@ El menú **Información** permite consultar [Tarifas y Recomendaciones](docs/inf
 - `#/tarifas`: billetes, bonos, abonos y recargas, con vigencia calculada según la fecha de `Europe/Madrid`. Los importes y la fecha se mantienen en `src/datos/tarifas.json`, independientemente del GTFS.
 - `#/recomendaciones`: siete apartados desplegables basados en las indicaciones publicadas por TUBASA, con la referencia a la ordenanza y el enlace oficial.
 
-## Mapa y paradas (fases 4.1 y 4.2)
+## Mapa y paradas
 
-**Mapa** (`/#/mapa`) abre una vista de Badajoz con Leaflet y OpenStreetMap. Con `npm run dev`, si el catálogo local está generado, se muestran las paradas históricas de TUBASA con servicio documentado y se pueden consultar su nombre y código público. La compilación de producción incluye el mapa base; la capa de paradas queda en local mientras se resuelve la [issue #5](https://github.com/vicenteayusodaw/Badabus/issues/5). Consulta [cómo funciona el mapa](docs/mapa-interactivo.md) y el [informe de auditoría](docs/auditoria-tecnica.md).
+**Mapa** (`/#/mapa`) abre una vista de Badajoz con Leaflet y OpenStreetMap. Con `npm run dev`, si el catálogo local está generado, se muestran las paradas históricas de TUBASA con servicio documentado. Al seleccionar una se puede consultar el detalle en un panel lateral o inferior. Ejecuta `npm run importar:gtfs` con el ZIP local para incorporar al catálogo los rótulos, descripciones y datos de accesibilidad de la fase 4.3. La compilación de producción incluye el mapa base; la capa privada queda en local mientras se resuelve la [issue #5](https://github.com/vicenteayusodaw/Badabus/issues/5). Consulta [cómo funciona el mapa](docs/mapa-interactivo.md) y el [informe de auditoría](docs/auditoria-tecnica.md).
 
 ## Funcionalidades previstas
 
@@ -139,7 +139,8 @@ En el [primer despliegue verificado](https://github.com/vicenteayusodaw/Badabus/
 | 3 — publicada | [Tarifas y Recomendaciones](docs/informacion-viajeros.md), menú Información y pruebas de vigencia y navegación. |
 | 4.1 — aprobada en local | Mapa base de Badajoz con Leaflet y OpenStreetMap. |
 | 4.2 — aprobada para uso local | Capa de paradas históricas con agrupaciones y ficha breve. |
-| 4.3 y siguientes | Detalle de parada y capas de transporte cuando corresponda. |
+| 4.3 — aprobada para uso local | Detalle adaptable de parada: líneas, variantes, rótulos y accesibilidad histórica. |
+| Siguientes | Capas de transporte cuando corresponda. |
 | 5 | Implementar la consulta de líneas y horarios y el planificador de rutas directas. |
 | Posteriores | Firebase, registro y favoritos; geolocalización, buscador y las mejoras ya previstas, cuando se aprueben. |
 

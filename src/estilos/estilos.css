@@ -41,7 +41,6 @@ body {
 
 .mapa-pagina {
   display: grid;
-  /* La escena podrá compartir este espacio con un futuro panel. */
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   flex: 1;
   min-height: 0;
@@ -50,9 +49,15 @@ body {
 
 .mapa-escena {
   --mapa-margen: .75rem;
+  display: grid;
+  grid-template: "mapa" minmax(0, 1fr) / minmax(0, 1fr);
   position: relative;
   min-width: 0;
   min-height: 0;
+}
+
+.mapa-escena > :is(.mapa-lienzo, .mapa-centrar, .mapa-estado, .mapa-sin-paradas) {
+  grid-area: mapa;
 }
 
 .mapa-escena .mapa-lienzo {
@@ -103,6 +108,18 @@ body {
   font-size: .875rem;
   font-weight: 650;
   box-shadow: 0 2px 8px rgb(18 40 49 / 22%);
+}
+
+@media (max-width: 575.98px) {
+  .mapa-centrar {
+    width: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .mapa-centrar span {
+    display: none;
+  }
 }
 
 .mapa-centrar svg {

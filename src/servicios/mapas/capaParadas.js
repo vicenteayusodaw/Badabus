@@ -13,35 +13,11 @@ const iconoParada = L.divIcon({
 
 function iconoGrupo(grupo) {
   const cantidad = grupo.getChildCount()
-  const tamano = cantidad >= 50 ? 58 : cantidad >= 12 ? 50 : 44
+  const nivel = cantidad >= 15 ? 'grande' : cantidad >= 6 ? 'mediano' : 'pequeno'
   return L.divIcon({
-    className: 'paradas-grupo', iconSize: [tamano, tamano],
-    html: `<span aria-hidden="true">${cantidad}</span>`,
+    className: `paradas-grupo paradas-grupo-${nivel}`, iconSize: [44, 44],
+    html: `<span class="paradas-grupo-circulo" aria-hidden="true">${cantidad}</span>`,
   })
-}
-
-function contenidoPopup(parada) {
-  const ficha = document.createElement('article')
-  ficha.className = 'parada-ficha'
-
-  const icono = document.createElement('span')
-  icono.className = 'parada-ficha-icono'
-  icono.innerHTML = iconoAutobus // SVG estático de la aplicación.
-  ficha.append(icono)
-
-  const nombre = document.createElement('h2')
-  nombre.textContent = parada.nombre
-  ficha.append(nombre)
-  if (parada.codigo) {
-    const codigo = document.createElement('p')
-    codigo.textContent = `Código de parada: ${parada.codigo}`
-    ficha.append(codigo)
-  }
-  const aviso = document.createElement('p')
-  aviso.textContent = 'Datos históricos de TUBASA'
-  aviso.className = 'parada-ficha-historica'
-  ficha.append(aviso)
-  return ficha
 }
 
 const selectorMarcadores = '.parada-marcador, .paradas-grupo'
@@ -126,8 +102,9 @@ function habilitarTeclado(mapa) {
  * reconstruye ni las paradas ni la instancia de Leaflet.
  * @param {import('leaflet').Map} mapa
  * @param {import('../../lib/transporte/normalizarParadas.js').ParadaMapa[]} paradas
+ * @param {(parada: import('../../lib/transporte/normalizarParadas.js').ParadaMapa | null) => void} alSeleccionar
  */
-export function crearCapaParadas(mapa, paradas) {
+export function crearCapaParadas(mapa, paradas, alSeleccionar) {
   const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const grupo = new MarkerClusterGroup({
     attribution: '<a href="https://www.transportes.gob.es/">Powered by MITRAMS</a>',
@@ -139,69 +116,82 @@ export function crearCapaParadas(mapa, paradas) {
     animateAddingMarkers: false,
     spiderfyDistanceMultiplier: 1.4,
   })
-  const popup = L.popup({
-    className: 'parada-popup',
-    maxWidth: 250,
-    autoPanPaddingTopLeft: L.point(15, 150),
-    autoPanPaddingBottomRight: L.point(18, 30),
-    offset: [0, -13],
-  })
-  let seleccion = null
+  let resaltado = null
   const teclado = habilitarTeclado(mapa)
+  const porId = new Map()
 
-  function cerrarPopup() {
-    if (mapa.hasLayer(popup)) mapa.closePopup(popup)
+  function aplicarResaltado(marcador, activo) {
+    if (!marcador) return
+    marcador.setZIndexOffset(activo ? 1000 : 0)
+    const elemento = marcador.getElement()
+    elemento?.classList.toggle('parada-seleccionada', activo)
+    elemento?.setAttribute('aria-pressed', String(activo))
   }
 
-  popup.on('remove', () => {
-    const elemento = seleccion?.getElement()
-    elemento?.classList.remove('parada-seleccionada')
-    elemento?.setAttribute('aria-pressed', 'false')
-    seleccion?.setZIndexOffset(0)
-    seleccion = null
-  })
+  function limpiarSeleccion() {
+    if (resaltado) alSeleccionar(null)
+  }
+
+  function asegurarVisible() {
+    if (!resaltado?.getElement()) return
+    const posicion = mapa.latLngToContainerPoint(resaltado.getLatLng())
+    const { x, y } = mapa.getSize()
+    const lienzo = mapa.getContainer()
+    const limites = lienzo.getBoundingClientRect()
+    const margen = 29
+    const acotar = (valor, maximo) => Math.round(Math.max(margen, Math.min(maximo - margen, valor)))
+    const controles = lienzo.parentElement.querySelectorAll(
+      '.mapa-centrar, .mapa-control-paradas, .leaflet-control-zoom, .leaflet-control-attribution',
+    )
+    const obstaculos = [...controles].map((control) => {
+      const rect = control.getBoundingClientRect()
+      return {
+        izquierda: Math.floor(rect.left - limites.left - margen),
+        derecha: Math.ceil(rect.right - limites.left + margen),
+        arriba: Math.floor(rect.top - limites.top - margen),
+        abajo: Math.ceil(rect.bottom - limites.top + margen),
+      }
+    })
+    // Los candidatos más cercanos quedan en el punto actual o en los bordes
+    // del área útil y sus controles, sin recentrar todo el mapa por defecto.
+    const xs = [posicion.x, ...obstaculos.flatMap(({ izquierda, derecha }) => [izquierda, derecha])]
+    const ys = [posicion.y, ...obstaculos.flatMap(({ arriba, abajo }) => [arriba, abajo])]
+    let objetivo = L.point(acotar(posicion.x, x), acotar(posicion.y, y))
+    let distancia = Infinity
+    for (const horizontal of xs) {
+      for (const vertical of ys) {
+        const punto = L.point(acotar(horizontal, x), acotar(vertical, y))
+        if (obstaculos.some(({ izquierda, derecha, arriba, abajo }) =>
+          punto.x > izquierda && punto.x < derecha && punto.y > arriba && punto.y < abajo)) continue
+        const diferencia = punto.distanceTo(posicion)
+        if (diferencia >= distancia) continue
+        objetivo = punto
+        distancia = diferencia
+      }
+    }
+    const ajuste = posicion.subtract(objetivo)
+    if (ajuste.x || ajuste.y) mapa.panBy(ajuste, { animate: false })
+  }
 
   grupo.addLayers(paradas.map((parada) => {
     const marcador = L.marker([parada.latitud, parada.longitud], { icon: iconoParada, autoPanOnFocus: false })
+    porId.set(parada.id, marcador)
     marcador.on('add', () => {
       const elemento = marcador.getElement()
       elemento.setAttribute('aria-label', parada.codigo ? `${parada.nombre}. Código ${parada.codigo}` : parada.nombre)
-      elemento.setAttribute('aria-pressed', 'false')
+      aplicarResaltado(marcador, resaltado === marcador)
     })
-    marcador.on('click', () => {
-      const elemento = marcador.getElement()
-      const desdeTeclado = document.activeElement === elemento && elemento.matches(':focus-visible')
-      cerrarPopup()
-      seleccion = marcador
-      marcador.setZIndexOffset(1000)
-      elemento.classList.add('parada-seleccionada')
-      elemento.setAttribute('aria-pressed', 'true')
-
-      popup.setLatLng(marcador.getLatLng()).setContent(contenidoPopup(parada)).openOn(mapa)
-      const cierre = popup.getElement().querySelector('.leaflet-popup-close-button')
-      cierre.setAttribute('aria-label', 'Cerrar información de la parada')
-      cierre.addEventListener('click', () => {
-        if (desdeTeclado) elemento.focus({ preventScroll: true })
-      }, { once: true })
-      cierre.addEventListener('keydown', (evento) => {
-        if (evento.key === 'Escape' || evento.key === ' ') {
-          evento.preventDefault()
-          evento.stopPropagation()
-          cierre.click()
-        }
-      })
-      if (desdeTeclado) cierre.focus({ preventScroll: true })
-    })
+    marcador.on('click', () => alSeleccionar(parada))
     return marcador
   }))
 
-  mapa.on('zoomstart', cerrarPopup)
-  grupo.on('unspiderfied', cerrarPopup)
+  mapa.on('click zoomstart badabus:recentrar', limpiarSeleccion)
+  mapa.on('resize', asegurarVisible)
+  grupo.on('unspiderfied', limpiarSeleccion)
   grupo.on('animationend spiderfied unspiderfied', teclado.actualizar)
   let primeraVista = true
 
   function ocultar() {
-    cerrarPopup()
     if (mapa.hasLayer(grupo)) mapa.removeLayer(grupo)
   }
 
@@ -214,13 +204,25 @@ export function crearCapaParadas(mapa, paradas) {
       primeraVista = false
       teclado.actualizar()
     },
+    resaltar(id) {
+      aplicarResaltado(resaltado, false)
+      resaltado = porId.get(id)
+      aplicarResaltado(resaltado, true)
+      // Primero actualiza el tamaño del lienzo tras el cambio de la cuadrícula.
+      mapa.invalidateSize({ animate: false })
+      asegurarVisible()
+    },
+    devolverFoco(id) {
+      const elemento = porId.get(id)?.getElement() ?? mapa.getContainer()
+      elemento.focus({ preventScroll: true })
+    },
     ocultar,
     destruir() {
       ocultar()
       teclado.limpiar()
-      mapa.off('zoomstart', cerrarPopup)
+      mapa.off('click zoomstart badabus:recentrar', limpiarSeleccion)
+      mapa.off('resize', asegurarVisible)
       grupo.off()
-      popup.off()
       grupo.clearLayers()
     },
   }

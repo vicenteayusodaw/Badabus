@@ -68,7 +68,7 @@ function MapaInteractivo() {
 
   function centrarEnBadajoz() {
     const mapa = mapaActual.current
-    mapa?.closePopup()
+    mapa?.fire('badabus:recentrar')
     mapa?.setView(centroBadajoz, zoomInicial, { animate: false })
   }
 
@@ -86,6 +86,7 @@ function MapaInteractivo() {
       <button
         type="button"
         className="mapa-centrar"
+        aria-label="Centrar en Badajoz"
         onClick={centrarEnBadajoz}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -94,7 +95,7 @@ function MapaInteractivo() {
           <circle cx="12" cy="12" r="2" />
           <path d="M12 2v3m0 14v3M2 12h3m14 0h3" />
         </svg>
-        Centrar en Badajoz
+        <span>Centrar en Badajoz</span>
       </button>
       <div className="mapa-lienzo" ref={contenedor} role="region" aria-label="Mapa interactivo de Badajoz" />
       {CapaParadas && <CapaParadas mapa={mapaActual.current} />}
