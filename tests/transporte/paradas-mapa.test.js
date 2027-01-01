@@ -5,6 +5,7 @@ import { paradasLocales } from '../../scripts/vite-paradas.js'
 import { normalizarParadas } from '../../src/lib/transporte/normalizarParadas.js'
 import { indexarDetalleParadas } from '../../src/lib/transporte/indexarDetalleParadas.js'
 import { cargarDetalleParada } from '../../src/servicios/transporte/paradas.js'
+import { buscarLineas, idTransporteValido, idsParadasDeLinea, indexarLineas, resolverLinea } from '../../src/lib/transporte/lineas.js'
 
 const parada = {
   id: 'sintetica:1', nombre: ' Parada de prueba ', codigo: ' 001 ',
@@ -89,6 +90,36 @@ test('indexa líneas y variantes sin duplicados, con sentidos, rótulos y el fin
   assert.equal(indice.get('no existe'), undefined)
 })
 
+test('el selector ordena y busca; cada filtro usa solo las paradas documentadas de su línea', () => {
+  const entrada = catalogo([parada, { ...parada, id: 'B' }, { ...parada, id: 'C', conServicioDocumentado: false }])
+  entrada.lineas = [
+    { id: 'linea:10', codigoPublico: 'L10', nombre: 'Estación del Sur', colorMapa: '#000000', colorTexto: '#FFFFFF' },
+    { id: 'linea:2', codigoPublico: 'L2', nombre: 'Mercado Central' },
+    { id: 'linea:3', codigoPublico: 'L3', nombre: 'Sin variantes' },
+  ]
+  entrada.variantes = [
+    { id: 'a', lineaId: 'linea:2', paradasOrdenadas: [parada.id, 'B'], secuenciaCompleta: true },
+    { id: 'b', lineaId: 'linea:2', paradasOrdenadas: ['B', parada.id, 'B'], secuenciaCompleta: true },
+    { id: 'c', lineaId: 'linea:10', paradasOrdenadas: ['B', 'C'], secuenciaCompleta: true },
+  ]
+  const { paradas, periodo } = normalizarParadas(entrada)
+  const { lineas, fichas } = indexarLineas(entrada, indexarDetalleParadas(entrada, paradas, periodo))
+  assert.deepEqual(lineas.map(({ codigo }) => codigo), ['L2', 'L3', 'L10'])
+  assert.deepEqual(buscarLineas(lineas, 'l10 estacioN sur').map(({ id }) => id), ['linea:10'])
+  assert.deepEqual(buscarLineas(lineas, 'central').map(({ id }) => id), ['linea:2'])
+  assert.deepEqual(buscarLineas(lineas, 'inexistente'), [])
+  assert.deepEqual(idsParadasDeLinea(resolverLinea(lineas, 'linea:2')), new Set([parada.id, 'B']))
+  assert.deepEqual(idsParadasDeLinea(resolverLinea(lineas, 'linea:10')), new Set(['B']))
+  assert.deepEqual(idsParadasDeLinea(resolverLinea(lineas, 'linea:3')), new Set())
+  assert.equal(idsParadasDeLinea(null), null)
+  assert.equal(resolverLinea(lineas, '../../archivo'), null)
+  assert.equal(resolverLinea(lineas, 'linea:ausente'), null)
+  assert.equal(idTransporteValido('a'.repeat(161)), false)
+  assert.equal(fichas.get('linea:2').variantes.length, 2)
+  assert.deepEqual(fichas.get('linea:2').variantes[1].paradas.map(({ id }) => id), ['B', parada.id, 'B'])
+  assert.equal(fichas.get('linea:10').variantes[0].secuenciaCompleta, false)
+})
+
 test('Vite sirve solo la proyección local y distingue ausencia, fallo y vacío', async () => {
   let leer = async () => JSON.stringify(catalogo([parada]))
   const servidor = await createServer({
@@ -119,6 +150,11 @@ test('Vite sirve solo la proyección local y distingue ausencia, fallo y vacío'
     assert.equal((await fetch(`${urlDetalle}?id=otro`)).status, 404)
     assert.equal((await fetch(`${urlDetalle}?id=%2Fprivado`)).status, 400)
     assert.equal((await fetch(`${urlDetalle}?id=sintetica%3A1`, { headers: { Origin: 'https://otro.example' } })).status, 403)
+    const urlLineas = url.replace('/paradas', '/lineas')
+    assert.deepEqual((await (await fetch(urlLineas)).json()).lineas, [])
+    assert.equal((await fetch(`${urlLineas}/detalle?id=ausente`)).status, 404)
+    assert.equal((await fetch(`${urlLineas}/detalle?id=%2Fprivado`)).status, 400)
+    assert.equal((await fetch(urlLineas, { headers: { 'Sec-Fetch-Site': 'cross-site' } })).status, 403)
     assert.equal((await fetch(url, { method: 'POST' })).status, 405)
     assert.equal((await fetch(url, { headers: { Origin: 'https://otro.example' } })).status, 403)
     assert.equal((await fetch(url, { headers: { 'Sec-Fetch-Site': 'same-site' } })).status, 403)
@@ -150,8 +186,8 @@ test('el build de producción excluye la capa privada, el endpoint y los archivo
   const archivos = [compilacion].flat().flatMap(({ output }) => output)
   assert.ok(archivos.some(({ fileName }) => fileName.includes('MapaInteractivo')))
   for (const archivo of archivos) {
-    assert.doesNotMatch(archivo.fileName, /ParadasMapa|PanelParada|(?:^datos\/)|\.(?:zip|geojson)$/i)
+    assert.doesNotMatch(archivo.fileName, /ParadasMapa|PanelParada|LineasLocales|(?:^datos\/)|\.(?:zip|geojson)$/i)
     const contenido = archivo.type === 'chunk' ? archivo.code : String(archivo.source)
-    assert.doesNotMatch(contenido, /__badabus\/paradas|panel-parada-cabecera|gtfs-local|tubasa:parada:|NO_PUBLICAR_FIXTURE/)
+    assert.doesNotMatch(contenido, /__badabus\/(?:paradas|lineas)|panel-parada-cabecera|selector-lineas|gtfs-local|tubasa:parada:|NO_PUBLICAR_FIXTURE/)
   }
 })

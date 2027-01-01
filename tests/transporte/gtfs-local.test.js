@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { importarZip } from '../../scripts/importar-gtfs.js'
 import { normalizarParadas } from '../../src/lib/transporte/normalizarParadas.js'
 import { indexarDetalleParadas } from '../../src/lib/transporte/indexarDetalleParadas.js'
+import { indexarLineas } from '../../src/lib/transporte/lineas.js'
 
 const rutaZip = fileURLToPath(new URL('../../datos/20260721_085147_Tubasa.zip', import.meta.url))
 const archivos = await importarZip(rutaZip)
@@ -94,5 +95,19 @@ test('El índice real conserva cobertura, rótulos y accesibilidad sin leer expe
   for (const viaje of expediciones) {
     assert.equal(viaje.wheelchairAccessible, '1')
     assert.ok(catalogo.variantes.find(({ id }) => id === viaje.varianteId).rotulos.includes(viaje.destino))
+  }
+})
+
+test('El selector real contiene las 20 líneas y conserva los miembros y el orden de cada variante', () => {
+  const { paradas, periodo } = normalizarParadas(catalogo)
+  const detalles = indexarDetalleParadas(catalogo, paradas, periodo)
+  const { lineas, fichas } = indexarLineas(catalogo, detalles)
+  assert.equal(lineas.length, 20)
+  assert.equal(lineas.reduce((total, linea) => total + linea.cantidadVariantes, 0), 54)
+  for (const linea of lineas) {
+    const origen = catalogo.variantes.filter(({ lineaId }) => lineaId === linea.id)
+    assert.deepEqual(new Set(linea.paradasIds), new Set(origen.flatMap(({ paradasOrdenadas }) => paradasOrdenadas)))
+    assert.deepEqual(fichas.get(linea.id).variantes.map(({ paradas }) => paradas.map(({ id }) => id)),
+      origen.map(({ paradasOrdenadas }) => paradasOrdenadas))
   }
 })

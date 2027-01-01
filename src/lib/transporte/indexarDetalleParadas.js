@@ -1,7 +1,8 @@
+import { compararLineas, proyectarLinea } from './lineas.js'
+
 const orden = new Intl.Collator('es', { numeric: true, sensitivity: 'base' })
 const lista = (valor) => Array.isArray(valor) ? valor : []
 const texto = (valor) => typeof valor === 'string' ? valor.trim() : ''
-const color = (valor) => /^#[a-f\d]{6}$/i.test(valor) ? valor : null
 
 /**
  * Indexa las variantes por parada y línea sin cargar expediciones. Una parada
@@ -12,10 +13,7 @@ const color = (valor) => /^#[a-f\d]{6}$/i.test(valor) ? valor : null
  */
 export function indexarDetalleParadas(catalogo, paradas, periodo) {
   const inventario = new Map(lista(catalogo.paradas).filter(Boolean).map((parada) => [parada.id, parada]))
-  const lineas = new Map(lista(catalogo.lineas).filter((linea) => texto(linea?.id)).map((linea) => [linea.id, {
-    id: linea.id, codigo: texto(linea.codigoPublico) || null, nombre: texto(linea.nombre) || null,
-    color: color(linea.colorMapa), colorTexto: color(linea.colorTexto),
-  }]))
+  const lineas = new Map(lista(catalogo.lineas).filter((linea) => texto(linea?.id)).map((linea) => [linea.id, proyectarLinea(linea)]))
   const indice = new Map(paradas.map(({ id }) => [id, new Map()]))
   const variantesVistas = new Set()
   for (const variante of lista(catalogo.variantes)) {
@@ -49,8 +47,7 @@ export function indexarDetalleParadas(catalogo, paradas, periodo) {
   return new Map(paradas.map((parada) => {
     const origen = inventario.get(parada.id)
     const acceso = origen?.wheelchairBoarding
-    const relacionadas = [...indice.get(parada.id).values()].sort((a, b) =>
-      orden.compare(a.codigo || a.nombre || a.id, b.codigo || b.nombre || b.id))
+    const relacionadas = [...indice.get(parada.id).values()].sort(compararLineas)
     return [parada.id, {
       ...parada, descripcion: texto(origen?.descripcion) || null,
       accesibilidad: acceso === '1' ? 'accesible' : acceso === '2' ? 'no-accesible' : 'desconocida',
