@@ -21,6 +21,7 @@ function iconoGrupo(grupo) {
 }
 
 const selectorMarcadores = '.parada-marcador, .paradas-grupo'
+const selectorControles = '.mapa-centrar, .mapa-paradas-botones button, .mapa-control-paradas'
 
 /** Un punto de entrada con Tab; las flechas recorren el conjunto visible en orden visual. */
 function habilitarTeclado(mapa) {
@@ -33,7 +34,7 @@ function habilitarTeclado(mapa) {
   function actualizar() {
     const limites = lienzo.getBoundingClientRect()
     const controles = [...lienzo.parentElement.querySelectorAll(
-      '.mapa-centrar, .mapa-control-paradas, .mapa-paradas-estado p, .leaflet-control',
+      `${selectorControles}, .mapa-paradas-estado p, .leaflet-control`,
     )].map((control) => control.getBoundingClientRect())
     const elementos = [...panel.querySelectorAll(selectorMarcadores)]
     visibles = elementos.map((el) => ({ el, rect: el.getBoundingClientRect() }))
@@ -119,6 +120,7 @@ export function crearCapaParadas(mapa, paradas, alSeleccionar) {
   let resaltado = null
   const teclado = habilitarTeclado(mapa)
   const porId = new Map()
+  let mostrados = new Set(paradas.map(({ id }) => id))
 
   function aplicarResaltado(marcador, activo) {
     if (!marcador) return
@@ -141,7 +143,7 @@ export function crearCapaParadas(mapa, paradas, alSeleccionar) {
     const margen = 29
     const acotar = (valor, maximo) => Math.round(Math.max(margen, Math.min(maximo - margen, valor)))
     const controles = lienzo.parentElement.querySelectorAll(
-      '.mapa-centrar, .mapa-control-paradas, .leaflet-control-zoom, .leaflet-control-attribution',
+      `${selectorControles}, .leaflet-control-zoom, .leaflet-control-attribution`,
     )
     const obstaculos = [...controles].map((control) => {
       const rect = control.getBoundingClientRect()
@@ -203,6 +205,22 @@ export function crearCapaParadas(mapa, paradas, alSeleccionar) {
       }
       primeraVista = false
       teclado.actualizar()
+    },
+    filtrar(ids) {
+      const siguientes = ids ?? porId.keys()
+      const nuevos = new Set([...siguientes].filter((id) => porId.has(id)))
+      const retirar = [...mostrados].filter((id) => !nuevos.has(id)).map((id) => porId.get(id))
+      const incorporar = [...nuevos].filter((id) => !mostrados.has(id)).map((id) => porId.get(id))
+      if (retirar.length) grupo.removeLayers(retirar)
+      if (incorporar.length) grupo.addLayers(incorporar)
+      mostrados = nuevos
+      teclado.actualizar()
+    },
+    ajustarAlFiltro() {
+      const limites = grupo.getBounds()
+      if (!limites.isValid()) return
+      mapa.invalidateSize({ animate: false })
+      mapa.fitBounds(limites, { maxZoom: 15, paddingTopLeft: [42, 70], paddingBottomRight: [58, 42], animate: false })
     },
     resaltar(id) {
       aplicarResaltado(resaltado, false)
