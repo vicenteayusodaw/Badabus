@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { importarZip } from '../../scripts/importar-gtfs.js'
+import { normalizarParadas } from '../../src/lib/transporte/normalizarParadas.js'
+import { indexarDetalleParadas } from '../../src/lib/transporte/indexarDetalleParadas.js'
 
 const rutaZip = fileURLToPath(new URL('../../datos/20260721_085147_Tubasa.zip', import.meta.url))
 const archivos = await importarZip(rutaZip)
@@ -78,5 +80,19 @@ test('Leer el mismo ZIP produce exactamente el mismo JSON', async () => {
   const repeticion = await importarZip(rutaZip)
   for (const nombre of Object.keys(archivos)) {
     assert.ok(JSON.stringify(archivos[nombre]) === JSON.stringify(repeticion[nombre]), nombre)
+  }
+})
+
+test('El índice real conserva cobertura, rótulos y accesibilidad sin leer expediciones en el mapa', () => {
+  const { paradas, periodo } = normalizarParadas(catalogo)
+  const detalles = [...indexarDetalleParadas(catalogo, paradas, periodo).values()]
+  assert.equal(detalles.length, 345)
+  assert.equal(detalles.filter((detalle) => detalle.lineas.length > 1).length, 191)
+  assert.equal(detalles.filter((detalle) => detalle.accesibilidad === 'accesible').length, 345)
+  assert.equal(catalogo.paradas.filter(({ wheelchairBoarding }) => wheelchairBoarding === '1').length, 393)
+  assert.equal(catalogo.variantes.filter(({ rotulos }) => rotulos.length > 1).length, 7)
+  for (const viaje of expediciones) {
+    assert.equal(viaje.wheelchairAccessible, '1')
+    assert.ok(catalogo.variantes.find(({ id }) => id === viaje.varianteId).rotulos.includes(viaje.destino))
   }
 })

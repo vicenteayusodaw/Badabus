@@ -3,6 +3,8 @@ import { test } from 'node:test'
 import { build, createServer } from 'vite'
 import { paradasLocales } from '../../scripts/vite-paradas.js'
 import { normalizarParadas } from '../../src/lib/transporte/normalizarParadas.js'
+import { indexarDetalleParadas } from '../../src/lib/transporte/indexarDetalleParadas.js'
+import { cargarDetalleParada } from '../../src/servicios/transporte/paradas.js'
 
 const parada = {
   id: 'sintetica:1', nombre: ' Parada de prueba ', codigo: ' 001 ',
@@ -48,6 +50,45 @@ test('acepta inventario vacío y rechaza formatos o periodos incompatibles', () 
   }), TypeError)
 })
 
+test('indexa líneas y variantes sin duplicados, con sentidos, rótulos y el final posterior por variante', () => {
+  const entrada = catalogo([
+    parada,
+    { ...parada, id: 'B', nombre: 'Zona B', wheelchairBoarding: '1' },
+    { ...parada, id: 'C', nombre: 'Zona C', wheelchairBoarding: '2' },
+  ])
+  entrada.lineas = [
+    { id: 'diez', codigoPublico: 'L10', colorMapa: '#234567', colorTexto: '#FFFFFF' },
+    { id: 'dos', codigoPublico: 'L2', nombre: 'Mercado' },
+  ]
+  const directa = { id: 'v1', lineaId: 'dos', sentido: { directionId: '0' }, secuenciaCompleta: true, paradasOrdenadas: [parada.id, 'B'], rotulos: [' Mercado ', 'Centro', 'Centro'] }
+  entrada.variantes = [
+    directa, directa,
+    { ...directa, id: 'v2', sentido: { directionId: '1' }, paradasOrdenadas: ['C', parada.id], rotulos: ['Otro rótulo'] },
+    { ...directa, id: 'v3', lineaId: 'diez', sentido: {}, paradasOrdenadas: [parada.id, 'C', parada.id], rotulos: [] },
+    { ...directa, id: 'v4', lineaId: 'desconocida' },
+  ]
+  const { paradas, periodo } = normalizarParadas(entrada)
+  const indice = indexarDetalleParadas(entrada, paradas, periodo)
+  const ficha = indice.get(parada.id)
+  assert.deepEqual(ficha.lineas.map((linea) => linea.codigo), ['L2', 'L10'])
+  const [paso, terminal] = ficha.lineas[0].variantes
+  assert.equal(ficha.lineas[0].variantes.length, 2)
+  assert.deepEqual(paso.rotulos, ['Centro', 'Mercado'])
+  assert.equal(paso.ultimaParada, 'Zona B')
+  assert.equal(paso.sentido, '0')
+  assert.equal(terminal.sentido, '1')
+  assert.equal(terminal.esTerminal, true)
+  assert.equal(terminal.esPaso, false)
+  assert.equal(terminal.ultimaParada, null)
+  const [circular] = ficha.lineas[1].variantes
+  assert.deepEqual([circular.circular, circular.esPaso, circular.esTerminal, circular.sentido, circular.ultimaParada], [true, true, true, null, null])
+  assert.equal(ficha.lineas[1].colorTexto, '#FFFFFF')
+  assert.equal(ficha.accesibilidad, 'desconocida')
+  assert.equal(indice.get('B').accesibilidad, 'accesible')
+  assert.equal(indice.get('C').accesibilidad, 'no-accesible')
+  assert.equal(indice.get('no existe'), undefined)
+})
+
 test('Vite sirve solo la proyección local y distingue ausencia, fallo y vacío', async () => {
   let leer = async () => JSON.stringify(catalogo([parada]))
   const servidor = await createServer({
@@ -67,6 +108,17 @@ test('Vite sirve solo la proyección local y distingue ausencia, fallo y vacío'
     const datos = await respuesta.json()
     assert.deepEqual(Object.keys(datos), ['periodo', 'paradas'])
     assert.equal(datos.paradas[0].codigo, '001')
+    const urlDetalle = `${url}/detalle`
+    const detalle = await fetch(`${urlDetalle}?id=sintetica%3A1`)
+    assert.equal(detalle.status, 200)
+    const ficha = await detalle.json()
+    assert.equal(ficha.id, parada.id)
+    assert.deepEqual(ficha.lineas, [])
+    assert.equal(ficha.accesibilidad, 'desconocida')
+    assert.equal(JSON.stringify(ficha).includes('NO_PUBLICAR_FIXTURE'), false)
+    assert.equal((await fetch(`${urlDetalle}?id=otro`)).status, 404)
+    assert.equal((await fetch(`${urlDetalle}?id=%2Fprivado`)).status, 400)
+    assert.equal((await fetch(`${urlDetalle}?id=sintetica%3A1`, { headers: { Origin: 'https://otro.example' } })).status, 403)
     assert.equal((await fetch(url, { method: 'POST' })).status, 405)
     assert.equal((await fetch(url, { headers: { Origin: 'https://otro.example' } })).status, 403)
     assert.equal((await fetch(url, { headers: { 'Sec-Fetch-Site': 'same-site' } })).status, 403)
@@ -74,6 +126,7 @@ test('Vite sirve solo la proyección local y distingue ausencia, fallo y vacío'
     assert.equal((await fetch(url)).status, 404)
     leer = async () => 'JSON inválido'
     assert.equal((await fetch(url)).status, 500)
+    assert.equal((await fetch(`${urlDetalle}?id=sintetica%3A1`)).status, 500)
     leer = async () => JSON.stringify(catalogo([]))
     assert.deepEqual((await (await fetch(url)).json()).paradas, [])
   } finally {
@@ -81,13 +134,24 @@ test('Vite sirve solo la proyección local y distingue ausencia, fallo y vacío'
   }
 })
 
+test('el cliente solicita un solo ID, propaga la cancelación y rechaza respuestas de otra selección', async () => {
+  const { signal } = new AbortController()
+  await assert.rejects(cargarDetalleParada('A:1', signal, async (url, opciones) => {
+    assert.equal(url, '/__badabus/paradas/detalle?id=A%3A1')
+    assert.equal(opciones.signal, signal)
+    assert.equal(opciones.mode, 'same-origin')
+    return Response.json({ id: 'B:2', lineas: [] })
+  }), /inválido/)
+  await assert.rejects(cargarDetalleParada('A:1', signal, async () => new Response(null, { status: 500 })), /cargar/)
+})
+
 test('el build de producción excluye la capa privada, el endpoint y los archivos GTFS', async () => {
   const compilacion = await build({ logLevel: 'silent', build: { write: false } })
   const archivos = [compilacion].flat().flatMap(({ output }) => output)
   assert.ok(archivos.some(({ fileName }) => fileName.includes('MapaInteractivo')))
   for (const archivo of archivos) {
-    assert.doesNotMatch(archivo.fileName, /ParadasMapa|(?:^datos\/)|\.(?:zip|geojson)$/i)
+    assert.doesNotMatch(archivo.fileName, /ParadasMapa|PanelParada|(?:^datos\/)|\.(?:zip|geojson)$/i)
     const contenido = archivo.type === 'chunk' ? archivo.code : String(archivo.source)
-    assert.doesNotMatch(contenido, /__badabus\/paradas|gtfs-local|tubasa:parada:|NO_PUBLICAR_FIXTURE/)
+    assert.doesNotMatch(contenido, /__badabus\/paradas|panel-parada-cabecera|gtfs-local|tubasa:parada:|NO_PUBLICAR_FIXTURE/)
   }
 })
