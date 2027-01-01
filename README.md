@@ -43,12 +43,13 @@ El menú **Información** permite consultar [Tarifas y Recomendaciones](docs/inf
 
 **Mapa** (`/#/mapa`) abre una vista de Badajoz con Leaflet y OpenStreetMap. Con `npm run dev`, si el catálogo local está generado, se muestran las paradas históricas de TUBASA con servicio documentado. Al seleccionar una se puede consultar el detalle en un panel lateral o inferior. Ejecuta `npm run importar:gtfs` con el ZIP local para incorporar al catálogo los rótulos, descripciones y datos de accesibilidad de la fase 4.3. La compilación de producción incluye el mapa base; la capa privada queda en local mientras se resuelve la [issue #5](https://github.com/vicenteayusodaw/Badabus/issues/5). Consulta [cómo funciona el mapa](docs/mapa-interactivo.md) y el [informe de auditoría](docs/auditoria-tecnica.md).
 
+En local, **Líneas** permite buscar por código o nombre, consultar las variantes y sus paradas en orden, y abrir el mapa con una línea filtrada. También puedes buscar y aplicar el filtro directamente desde **Mapa**. La selección queda en `?linea=` dentro de la ruta del `HashRouter`. Véase [selector y ficha de líneas](docs/mapa-interactivo.md#selector-y-ficha-de-líneas-fase-44).
+
 ## Funcionalidades previstas
 
 Las siguientes funcionalidades están **previstas y pendientes de implementación**; todavía no forman parte de una aplicación funcional:
 
-- **Prevista:** visualización de líneas de TUBASA y publicación de paradas cuando se autorice.
-- **Prevista:** detalle de una línea y de sus recorridos.
+- **Prevista:** visualización de geometrías de recorridos y publicación de los datos de transporte cuando se autorice.
 - **Prevista:** consulta de horarios y calendario del GTFS histórico.
 - **Prevista:** geolocalización del usuario.
 - **Prevista:** búsqueda de lugares y direcciones.
@@ -140,6 +141,7 @@ En el [primer despliegue verificado](https://github.com/vicenteayusodaw/Badabus/
 | 4.1 — aprobada en local | Mapa base de Badajoz con Leaflet y OpenStreetMap. |
 | 4.2 — aprobada para uso local | Capa de paradas históricas con agrupaciones y ficha breve. |
 | 4.3 — aprobada para uso local | Detalle adaptable de parada: líneas, variantes, rótulos y accesibilidad histórica. |
+| 4.4 — aprobada para uso local | Selector de líneas, filtro cartográfico y ficha con variantes y paradas en orden. |
 | Siguientes | Capas de transporte cuando corresponda. |
 | 5 | Implementar la consulta de líneas y horarios y el planificador de rutas directas. |
 | Posteriores | Firebase, registro y favoritos; geolocalización, buscador y las mejoras ya previstas, cuando se aprueben. |
