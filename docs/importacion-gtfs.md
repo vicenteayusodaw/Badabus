@@ -29,12 +29,14 @@ Todos se guardan en **`datos/gtfs-local/`** y comparten versión de formato y ha
 
 | Archivo | Bytes | Contenido |
 |---|---:|---|
-| `catalogo.json` | 144.662 | Procedencia, estado histórico, vigencia efectiva, calendarios, líneas, paradas y variantes. `conServicioDocumentado` distingue las paradas que pueden participar en futuras consultas o rutas. |
+| `catalogo.json` | 165.176 | Procedencia, estado histórico, vigencia efectiva, calendarios, líneas, paradas y variantes. `conServicioDocumentado` distingue las paradas que pueden participar en futuras consultas o rutas. |
 | `geometrias.geojson` | 247.122 | `FeatureCollection` con un `LineString` por geometría. Contiene puntos `[longitud, latitud]` ordenados por `shape_pt_sequence`. |
-| `expediciones.json` | 7.351.277 | Expediciones con destino, variante, calendario y parejas `[llegada, salida]` en segundos. La posición de cada pareja corresponde a la de la parada en `variante.paradasOrdenadas`; no se vuelven a guardar sus IDs. Las restricciones GTFS de subida o bajada, si existen, usan esa misma posición (empezando en cero). |
+| `expediciones.json` | 7.700.684 | Expediciones con destino, accesibilidad declarada del vehículo, variante, calendario y parejas `[llegada, salida]` en segundos. La posición de cada pareja corresponde a la de la parada en `variante.paradasOrdenadas`; no se vuelven a guardar sus IDs. Las restricciones GTFS de subida o bajada, si existen, usan esa misma posición (empezando en cero). El mapa no lee este archivo. |
 | `informe-exclusiones.json` | 67.057 | Recuentos de entrada, aceptados y descartados, motivos, IDs de los viajes excluidos y advertencias de calidad. |
 
 `variante.lineaId` apunta a una línea y `variante.geometriaId` al `id` de una geometría. Una expedición enlaza su `varianteId` y `calendarioId`; este último contiene las fechas activas de `calendar_dates.txt`. Los códigos de sentido `0` y `1` se conservan sin atribuirles un significado común de ida o vuelta.
+
+La fase 4.3 añade campos compatibles al catálogo v1: `descripcion` y `wheelchairBoarding` por parada, `colorTexto` por línea y `rotulos` únicos a partir de `trip_headsign` de los viajes aceptados por variante. `wheelchairAccessible` se guarda aparte por expedición y no se usa para inferir la accesibilidad de la parada. Solo se conservan afirmaciones explícitas (`1`/`2`); la falta de valor no implica una restricción. Los IDs y recuentos se mantienen.
 
 La importación comprobada produjo **20 líneas, 393 paradas** (345 con servicio y 48 sin él), **54 variantes**, **20 geometrías**, **12.941 expediciones** de las **13.341** de origen y **269.687 pasos** utilizables en **16 fechas**. El [informe de validación](validacion-gtfs.md) explica los 400 viajes excluidos y la vigencia histórica del **17/07/2026 al 01/08/2026**.
 

@@ -179,6 +179,9 @@ function encajaEnGeometria(pasos, puntos, paradas) {
   return true
 }
 
+const accesibilidadGtfs = (valor) => ['1', '2'].includes(valor) ? valor : undefined
+const colorGtfs = (valor) => /^[0-9a-f]{6}$/i.test(valor?.trim()) ? `#${valor.trim()}` : undefined
+
 function prepararInventario(datos) {
   if (datos.agency.length !== 1) throw new Error('Se esperaba una sola agencia TUBASA.')
   const [agencia] = datos.agency
@@ -201,6 +204,9 @@ function prepararInventario(datos) {
     inventarioParadas.set(id, {
       id, stopId: parada.stop_id, codigo: parada.stop_code || undefined,
       nombre: parada.stop_name, coordenadas: { latitud, longitud },
+      descripcion: parada.stop_desc?.trim() || undefined,
+      wheelchairBoarding: !parada.location_type || parada.location_type === '0'
+        ? accesibilidadGtfs(parada.wheelchair_boarding) : undefined,
       conServicioDocumentado: false, estadoDato,
     })
   }
@@ -214,6 +220,7 @@ export function crearCatalogo(datos, fuente) {
   const calendarios = normalizarCalendarios(datos.calendar_dates)
   const geometrias = normalizarGeometrias(datos.shapes)
   const variantes = new Map()
+  const rotulosPorVariante = new Map()
   const expediciones = []
   const excluidos = []
   const avisos = {
@@ -270,14 +277,18 @@ export function crearCatalogo(datos, fuente) {
       }
       if (!ajuste) avisos.variantesSinAjusteGeometrico.push(id)
       variantes.set(clave, variante)
+      rotulosPorVariante.set(variante.id, new Set())
     }
 
+    const destino = viaje.trip_headsign?.trim() || undefined
+    if (destino) rotulosPorVariante.get(variante.id).add(destino)
     const restricciones = pasos.flatMap(({ subida, bajada }, posicion) =>
       subida === '0' && bajada === '0' ? [] : [{ posicion, pickupType: subida, dropOffType: bajada }],
     )
     expediciones.push({
       id: identificar('expedicion', viaje.trip_id), tripId: viaje.trip_id,
-      varianteId: variante.id, calendarioId: calendario.id, destino: viaje.trip_headsign || undefined,
+      varianteId: variante.id, calendarioId: calendario.id, destino,
+      wheelchairAccessible: accesibilidadGtfs(viaje.wheelchair_accessible),
       horasPorPaso: pasos.map(({ llegada, salida }) => [llegada, salida]),
       restriccionesPorPaso: restricciones.length ? restricciones : undefined,
     })
@@ -302,11 +313,14 @@ export function crearCatalogo(datos, fuente) {
     lineas: [...lineas.values()].map((linea) => ({
       id: identificar('linea', linea.route_id), routeId: linea.route_id,
       codigoPublico: linea.route_short_name || undefined, nombre: linea.route_long_name || linea.route_short_name,
-      routeType: linea.route_type, colorMapa: /^[0-9a-f]{6}$/i.test(linea.route_color) ? `#${linea.route_color}` : undefined,
+      routeType: linea.route_type, colorMapa: colorGtfs(linea.route_color),
+      colorTexto: colorGtfs(linea.route_text_color),
       estadoDato,
     })),
     paradas: paradasExportadas,
-    variantes: [...variantes.values()],
+    variantes: [...variantes.values()].map((variante) => ({
+      ...variante, rotulos: [...rotulosPorVariante.get(variante.id)].sort(),
+    })),
     calendarios: [...calendarios.values()],
   }
   const informe = {
